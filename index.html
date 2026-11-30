@@ -130,9 +130,9 @@ svg text{font-family:inherit}
     <div class="card spend">
       <div class="sr">
         <div><div class="lbl">Расход</div><div class="big" id="vSpend"></div></div>
-        <div class="r"><div class="lbl" style="justify-content:flex-end" id="vRevL">Оборот</div><div class="big" id="vRev"></div></div>
+        <div class="r" id="vRevBox"><div class="lbl" style="justify-content:flex-end" id="vRevL">Оборот</div><div class="big" id="vRev"></div></div>
       </div>
-      <div class="bar"><i id="vBar" style="width:0"></i></div>
+      <div class="bar" id="vBarBox"><i id="vBar" style="width:0"></i></div>
       <div class="sub" id="vBarT"></div>
     </div>
     <div class="card k6"><div class="lbl">Заявки<span class="ic">✉</span></div><div class="big" id="vZay"></div></div>
@@ -291,7 +291,7 @@ function render(){
   $('vSpend').textContent=usd(t.spend);$('vRev').textContent=usd(t.rev);
   $('vRevL').textContent='Оборот';
   var ratio=t.spend&&t.rev?t.rev/t.spend:0;$('vBar').style.width=Math.min(100,ratio*100)+'%';
-  $('vBarT').textContent=t.revK==null?'оборот считается только по всем источникам — выберите «Все»':nf(t.revK)+' сом · выручка по договорам за период';
+  var hasRev=t.revK!=null;$('vRevBox').hidden=!hasRev;$('vBarBox').hidden=!hasRev;$('vBarT').hidden=!hasRev;$('vBarT').textContent=hasRev?nf(t.revK)+' сом · выручка по договорам за период':'';
   $('vZay').textContent=nf(j[0]);
   
   $('vLeads').textContent=nf(j[1]);$('vQ').textContent=nf(j[2]);
