@@ -317,7 +317,8 @@ function applyVis(){ // у органики — только то, что к н�
   var org=ST.typ==='o';
   var vis=function(id,on){var c=$(id).closest('.card');if(c)c.hidden=!on};
   ['vSpend','vCpl','vCpq','vCps','sLt','sQf','sSal'].forEach(function(id){vis(id,!org)});
-  vis('sRev',ST.typ==='all');
+  vis('sRev',ST.typ==='all');vis('sSal',ST.typ==='all');vis('vAvg',ST.typ==='all');
+  if(ST.typ==='t')vis('vCps',false);
   document.querySelectorAll('.row2,.row4,.row5,.row3').forEach(function(r){r.hidden=![].some.call(r.children,function(c){return !c.hidden})});
   var ch=$('ch').closest('.card');if(ch)ch.hidden=org;
   document.querySelectorAll('#tabs button').forEach(function(b){var ads=['camp','adset','ad'].indexOf(b.dataset.l)>=0;b.hidden=org&&ads});
