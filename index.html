@@ -89,6 +89,7 @@ tr.tot td{font-weight:800;background:#f8faff;border-top:2px solid var(--line)}
 svg text{font-family:inherit}
 @media (max-width:1180px){.grid{grid-template-columns:repeat(3,1fr)}.funnel{grid-column:1 / -1;grid-row:auto}.spend{grid-column:1 / -1}.row2,.row4,.row5{grid-column:1 / -1}}
 @media (max-width:640px){.wrap{padding:18px 12px 40px}h1{font-size:30px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.funnel,.spend{grid-column:1 / -1}.row2{grid-template-columns:repeat(2,1fr);gap:10px}.row3{grid-template-columns:1fr;gap:10px}.row4,.row5{grid-template-columns:repeat(2,1fr);gap:10px}.grid .k6{grid-column:span 1}.big{font-size:24px;margin-top:14px}.sr .big{font-size:22px}.pop{position:fixed;left:12px;right:12px;top:80px;width:auto}.tools input{min-width:0;width:100%}.card{padding:14px}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -282,9 +283,9 @@ function totals(){
 }
 function render(){
   if(!D)return;var t=totals(),j=t.j;
-  var steps=[['Показы',t.impr],['Клики',t.clicks],['Заявки',j[0]],['Лиды',j[1]],['Квал. лиды',j[2]],['Встречи',j[3]],['Продажи',t.sales]];
+  var steps=(ST.typ==='o'?[]:[['Показы',t.impr],['Клики',t.clicks]]).concat([['Заявки',j[0]],['Лиды',j[1]],['Квал. лиды',j[2]],['Встречи',j[3]],['Продажи',t.sales]]);
   var cols=['#1d4ed8','#2563eb','#3b82f6','#60a5fa','#93c5fd','#a5c4fd','#bfdbfe'];
-  var mxv=Math.max(1,t.impr);
+  var mxv=Math.max(1,steps[0][1]);
   $('fun').innerHTML=steps.map(function(s,i){var prev=i?steps[i-1][1]:null;var w=s[1]>0?Math.max(2,Math.log10(s[1]+1)/Math.log10(mxv+1)*100):0;
     return '<div class="fr"><div class="ft">'+s[0]+'</div><div class="fb"><i style="width:'+w+'%;background:'+cols[i]+'"></i></div><div class="fn"><b>'+nf(s[1])+'</b><span>'+(i?pct(prev?s[1]/prev:null):'')+'</span></div></div>'}).join('');
   $('vSpend').textContent=usd(t.spend);$('vRev').textContent=usd(t.rev);
@@ -309,7 +310,16 @@ function render(){
   $('vRomi').textContent=romi==null?'—':(romi>0?'+':'')+nf(romi*100)+'%';$('vRomi').className='big '+(romi==null?'':romi>=0?'pos':'neg');
   $('vRoas').textContent=roas==null?'—':nf(roas*100)+'%';
   $('vPay').textContent=roas==null?'—':nf(roas,2)+' X';
-  drawChart();renderTable();
+  applyVis();drawChart();renderTable();
+}
+function applyVis(){ // у органики — только то, что к ней относится
+  var org=ST.typ==='o';
+  var vis=function(id,on){var c=$(id).closest('.card');if(c)c.hidden=!on};
+  ['vSpend','vCpl','vCpq','vCps','sLt','sQf','sSal','sRev','vRomi','vRoas','vPay'].forEach(function(id){vis(id,!org)});
+  document.querySelectorAll('.row2,.row4,.row5,.row3').forEach(function(r){r.hidden=![].some.call(r.children,function(c){return !c.hidden})});
+  var ch=$('ch').closest('.card');if(ch)ch.hidden=org;
+  document.querySelectorAll('#tabs button').forEach(function(b){var ads=['camp','adset','ad'].indexOf(b.dataset.l)>=0;b.hidden=org&&ads});
+  if(org&&['camp','adset','ad'].indexOf(ST.level)>=0){ST.level='day';ST.sort='date';document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.l==='day')});}
 }
 function toneCls(k,v){if(v==null||!isFinite(v))return '';var p=k==='cpl'?[1.9,3]:k==='cpq'?[5.5,6.5]:null;if(!p)return '';return v<=p[0]?'g':v<=p[1]?'y':'rd'}
 function tone(el,k,v){el.style.color={g:'var(--ok)',y:'var(--mid)',rd:'var(--bad)'}[toneCls(k,v)]||''}
@@ -394,6 +404,7 @@ function renderTable(){
   if(ST.q&&ST.level!=='day')rows=rows.filter(function(o){return (o.name+' '+(o.sub||o.src||'')).toLowerCase().indexOf(ST.q)>=0});
   var k=ST.sort;rows.sort(function(a,b){var x=a[k],y=b[k];if(x==null)x=-Infinity;if(y==null)y=-Infinity;if(typeof x==='string')return ST.asc?x.localeCompare(y):y.localeCompare(x);return ST.asc?x-y:y-x});
   var cols=sales?COLS_SALES:ST.level==='day'?COLS_DAY:ST.level==='cty'?COLS_CTY:COLS_AD;
+  if(ST.typ==='o')cols=cols.filter(function(c){return ['spend','impr','reach','clicks','ctr','cpc','fb','cpz','cpl','cpq','rev','romi','roas','lt','qt','sqop'].indexOf(c[0])<0});
   $('th').innerHTML='<tr>'+cols.map(function(c){var key=c[0]==='name'&&ST.level==='day'?'date':c[0];return '<th data-k="'+key+'" class="'+(ST.sort===key?'sorted'+(ST.asc?' asc':''):'')+'">'+c[1]+'</th>'}).join('')+'</tr>';
   document.querySelectorAll('#th th').forEach(function(th){th.addEventListener('click',function(){var kk=th.dataset.k;if(ST.sort===kk)ST.asc=!ST.asc;else{ST.sort=kk;ST.asc=kk==='name';}renderTable()})});
   if(sales){
