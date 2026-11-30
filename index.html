@@ -268,6 +268,7 @@ function jday(d){ // [заявки,лиды,квалы,назначено,про
   var x=D.ssp&&D.ssp[d];
   if(x&&srcOk('t')){var mt=m.t||[0,0,0];if(x[0]!=null)o[1]+=x[0]-(mt[1]||0);if(x[4]!=null)o[2]+=x[4]-(mt[2]||0);}
   if(x&&srcOk('o')){var mo=m.o||[0,0,0];if(x[1]!=null)o[1]+=x[1]-(mo[1]||0);if(x[5]!=null)o[2]+=x[5]-(mo[2]||0);}
+  if(x&&ST.typ==='all'){if(x[0]!=null||x[1]!=null)o[1]=(x[0]||0)+(x[1]||0);if(x[2]!=null||x[3]!=null)o[2]=(x[2]||0)+(x[3]||0);} // «Все» — лиды и квалы (ОП + AI) как в ССП
   return o;}
 function buyerOk(b){var y=ST.typ;return y==='all'?true:y==='T'?b[2]==='Тильда':y==='t'?(b[1]==='t'&&b[2]!=='Тильда'):y==='o'?b[1]==='o':false}
 function salesDay(d){var n=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b))n++});return n}
@@ -298,7 +299,7 @@ function render(){
   $('vNaz').textContent=nf(j[3]);$('vProv').textContent=nf(j[4]);$('vPre').textContent=nf(j[5]);$('vWon').textContent=nf(t.sales);
   var S=t.s;$('sLt').textContent=nf(S[0]);$('sQf').textContent=nf(S[4]);$('sQai').textContent='квалы ОП: '+nf(S[2])+' · AI: '+nf(S[3]);
   $('sSal').textContent=nf(S[7]);$('sRev').textContent=nf(S[8])+' сом';$('sRevS').textContent='≈ '+usd(S[8]/FX)+(S[7]?' · ср. чек '+nf(S[8]/S[7])+' сом':'');
-  $('vQs').textContent=ST.typ==='all'?'таргет: '+nf(S[4])+' · органика: '+nf(S[5])+' · Тильда: '+nf(j[2]-S[4]-S[5]):'';
+  $('vQs').textContent=ST.typ==='all'?'ОП: '+nf(S[2])+' · AI: '+nf(S[3]):'';
   var cpl=t.spend&&j[1]?t.spend/j[1]:null,cpq=t.spend&&j[2]?t.spend/j[2]:null,cps=t.spend&&t.sales?t.spend/t.sales:null;
   // цена лида и квала таргета — как в ССП: затраты ÷ лиды/квалы с таргета
   if(ST.typ==='all'||ST.typ==='t'){var sp9=t.s[9];cpl=S[0]?sp9/S[0]:null;cpq=S[4]?sp9/S[4]:null;}
