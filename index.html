@@ -144,16 +144,16 @@ svg text{font-family:inherit}
       <div class="card"><div class="lbl">Продажи<span class="ic">✓</span></div><div class="big" id="vWon"></div><div class="sub" id="vWonS">из таблицы «Анализ купивших»</div></div>
     </div>
     <div class="row4">
-      <div class="card"><div class="lbl">CPL<span class="ic">$</span></div><div class="big" id="vCpl"></div><div class="sub">расход ÷ лиды (таргет — по ССП) · план $1,70</div></div>
-      <div class="card"><div class="lbl">CPQL<span class="ic">$</span></div><div class="big" id="vCpq"></div><div class="sub">расход ÷ квалы (таргет — по ССП) · план $5,50</div></div>
+      <div class="card"><div class="lbl">CPL<span class="ic">$</span></div><div class="big" id="vCpl"></div><div class="sub">расход ÷ лиды · план $1,70</div></div>
+      <div class="card"><div class="lbl">CPQL<span class="ic">$</span></div><div class="big" id="vCpq"></div><div class="sub">расход ÷ квалы · план $5,50</div></div>
       <div class="card"><div class="lbl">Цена продажи<span class="ic">$</span></div><div class="big" id="vCps"></div></div>
       <div class="card"><div class="lbl">Средний чек<span class="ic">🧾</span></div><div class="big" id="vAvg"></div><div class="sub" id="vAvgS"></div></div>
     </div>
     <div class="row5">
-      <div class="card"><div class="lbl">Лиды с таргета · ССП<span class="ic">🎯</span></div><div class="big" id="sLt"></div></div>
-      <div class="card"><div class="lbl">Квалы с таргета · ССП<span class="ic">★</span></div><div class="big" id="sQf"></div><div class="sub" id="sQai"></div></div>
-      <div class="card"><div class="lbl">Продажи · ССП<span class="ic">✓</span></div><div class="big" id="sSal"></div><div class="sub">все источники</div></div>
-      <div class="card"><div class="lbl">Выручка · ССП<span class="ic">₽</span></div><div class="big" id="sRev"></div><div class="sub" id="sRevS"></div></div>
+      <div class="card"><div class="lbl">Лиды с таргета<span class="ic">🎯</span></div><div class="big" id="sLt"></div></div>
+      <div class="card"><div class="lbl">Квалы с таргета<span class="ic">★</span></div><div class="big" id="sQf"></div><div class="sub" id="sQai"></div></div>
+      <div class="card"><div class="lbl">Продажи (все источники)<span class="ic">✓</span></div><div class="big" id="sSal"></div><div class="sub">таргет + органика</div></div>
+      <div class="card"><div class="lbl">Выручка<span class="ic">₽</span></div><div class="big" id="sRev"></div><div class="sub" id="sRevS"></div></div>
     </div>
     <div class="row3">
       <div class="card"><div class="lbl">ROMI<span class="ic">%</span></div><div class="big" id="vRomi"></div><div class="sub">(оборот − расход) ÷ расход</div></div>
@@ -293,7 +293,7 @@ function render(){
   $('vNaz').textContent=nf(j[3]);$('vProv').textContent=nf(j[4]);$('vPre').textContent=nf(j[5]);$('vWon').textContent=nf(t.sales);$('vWonS').textContent=(ST.typ==='T'?'с Тильды':ST.typ==='t'?'с таргета (без Тильды)':'с таргета, включая Тильду')+' · «Анализ купивших»';
   var S=t.s;$('sLt').textContent=nf(S[0]);$('sQf').textContent=nf(S[4]);$('sQai').textContent='квалы ОП: '+nf(S[2])+' · AI: '+nf(S[3]);
   $('sSal').textContent=nf(S[7]);$('sRev').textContent=nf(S[8])+' сом';$('sRevS').textContent='≈ '+usd(S[8]/FX)+(S[7]?' · ср. чек '+nf(S[8]/S[7])+' сом':'');
-  $('vQs').textContent=srcOk('T')&&srcOk('t')?'таргет по ССП: '+nf(S[4])+' · Тильда: '+nf(j[2]-S[4]):'';
+  $('vQs').textContent=srcOk('T')&&srcOk('t')?'таргет: '+nf(S[4])+' · Тильда: '+nf(j[2]-S[4]):'';
   var cpl=j[1]?t.spend/j[1]:null,cpq=j[2]?t.spend/j[2]:null,cps=t.sales?t.spend/t.sales:null;
   $('vCpl').textContent=usd(cpl);$('vCpq').textContent=usd(cpq);$('vCps').textContent=usd(cps);
   tone($('vCpl'),'cpl',cpl);tone($('vCpq'),'cpq',cpq);
@@ -329,14 +329,14 @@ function drawChart(){
   s+='</svg>';el.innerHTML=s;
   var tip=$('tip');
   el.querySelectorAll('.hz').forEach(function(h){h.addEventListener('pointermove',function(e){var r=rows[+h.dataset.i];tip.style.display='block';
-    tip.innerHTML='<b>'+fmtD(r.d)+'</b><br>Расход: '+usd(r.s)+'<br>Лиды: '+nf(r.l)+'<br>Квал. лиды: '+nf(r.q)+'<br>Лиды с таргета (ССП): '+nf(r.lt)+'<br>Цена лида: '+usd(r.lt?r.s/r.lt:null)+'<br>Цена квала: '+usd(r.qf?r.s/r.qf:null);
+    tip.innerHTML='<b>'+fmtD(r.d)+'</b><br>Расход: '+usd(r.s)+'<br>Лиды: '+nf(r.l)+'<br>Квал. лиды: '+nf(r.q)+'<br>Лиды с таргета: '+nf(r.lt)+'<br>Цена лида: '+usd(r.lt?r.s/r.lt:null)+'<br>Цена квала: '+usd(r.qf?r.s/r.qf:null);
     tip.style.left=Math.min(window.innerWidth-170,e.clientX+14)+'px';tip.style.top=(e.clientY-10)+'px';});
     h.addEventListener('pointerleave',function(){tip.style.display='none'})});
 }
 
 /* ---------- table ---------- */
 var COLS_AD=[['name','Название'],['status','Статус'],['spend','Расход'],['impr','Показы'],['reach','Охват'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['fb','Заявки FB / сайт'],['cpz','Цена заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['l2q','Лид→Квал'],['cpq','Цена квал.'],['naz','Встречи'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
-var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки FB / сайт'],['zay','Заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП ССП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
+var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки FB / сайт'],['zay','Заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
 var COLS_SALES=[['date','Дата покупки'],['name','ФИО'],['src','Источник'],['pkg','Пакет'],['sum','Сумма, сом'],['cty','Страна'],['req','Дата заявки'],['cyc','Дней до покупки']];
 function zr(){return {spend:0,impr:0,reach:0,clicks:0,fb:0,zay:0,lid:0,q:0,naz:0,prov:0,pre:0,won:0,sale:0,rev:0,slt:0,sqf:0,sqop:0}}
 function finish(o){o.ctr=o.impr?o.clicks/o.impr:null;o.cpc=o.clicks?o.spend/o.clicks:null;o.cpz=o.fb?o.spend/o.fb:null;o.cpl=o.lid?o.spend/o.lid:null;
