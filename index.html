@@ -253,7 +253,7 @@ function init(){
   $('q').addEventListener('input',function(){ST.q=this.value.toLowerCase();renderTable()});
   $('hz').addEventListener('change',function(){ST.hz=this.checked;renderTable()});
   $('rf').addEventListener('click',refresh);
-  window.addEventListener('resize',function(){drawChart()});
+  window.addEventListener('resize',function(){applyVis();drawChart()});
 }
 function setRange(a,b){if(a>b){var t=a;a=b;b=t}ST.from=a;ST.to=b;
   $('dpl').textContent=a===b?fmtLong(a):fmtD(a)+' — '+fmtLong(b);render();}
@@ -319,7 +319,11 @@ function applyVis(){ // у органики — только то, что к н�
   ['vSpend','vCpl','vCpq','vCps','sLt','sQf','sSal'].forEach(function(id){vis(id,!org)});
   vis('sRev',ST.typ==='all');vis('sSal',ST.typ==='all');vis('vAvg',false);
   vis('vCps',false);
-  document.querySelectorAll('.row2,.row4,.row5,.row3').forEach(function(r){r.hidden=![].some.call(r.children,function(c){return !c.hidden})});
+  vis('sLt',ST.typ==='all');vis('sQf',ST.typ==='all'); // на других кнопках дублируют «Лиды»/«Квалы»
+  // ровная сетка: карточки в ряду делят ширину поровну
+  var mob=window.innerWidth<=640;
+  var g=document.querySelector('.grid');g.style.gridTemplateColumns=org&&window.innerWidth>1180?'minmax(360px,1.7fr) repeat(3,minmax(120px,1fr))':'';
+  document.querySelectorAll('.row2,.row4,.row5,.row3').forEach(function(r){var n=[].filter.call(r.children,function(c){return !c.hidden}).length;r.hidden=!n;r.style.gridTemplateColumns=n&&!mob?'repeat('+n+',1fr)':'';});
   var ch=$('ch').closest('.card');if(ch)ch.hidden=org;
   document.querySelectorAll('#tabs button').forEach(function(b){var ads=['camp','adset','ad'].indexOf(b.dataset.l)>=0;b.hidden=org&&ads});
   if(org&&['camp','adset','ad'].indexOf(ST.level)>=0){ST.level='day';ST.sort='date';document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.l==='day')});}
