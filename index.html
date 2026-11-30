@@ -16,7 +16,7 @@ button,input{font:inherit}
 .brand{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--blue);text-transform:uppercase}
 h1{font-size:40px;font-weight:800;margin:2px 0 0;letter-spacing:-.02em}
 .upd{color:var(--mut);font-size:12px;margin-top:4px}
-.grid{display:grid;grid-template-columns:minmax(360px,1.7fr) minmax(260px,1.35fr) repeat(3,minmax(120px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:minmax(360px,1.7fr) minmax(260px,1.35fr) repeat(2,minmax(120px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
 .lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
 .ic{width:28px;height:28px;border-radius:50%;background:#eef3ff;color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
@@ -136,7 +136,6 @@ svg text{font-family:inherit}
       <div class="bar" id="vBarBox"><i id="vBar" style="width:0"></i></div>
       <div class="sub" id="vBarT"></div>
     </div>
-    <div class="card k6"><div class="lbl">Заявки<span class="ic">✉</span></div><div class="big" id="vZay"></div></div>
     <div class="card k6"><div class="lbl">Лиды<span class="ic">👥</span></div><div class="big" id="vLeads"></div></div>
     <div class="card k6"><div class="lbl">Квал. лиды<span class="ic">★</span></div><div class="big" id="vQ"></div><div class="sub" id="vQs"></div></div>
     <div class="row2">
@@ -146,8 +145,8 @@ svg text{font-family:inherit}
       <div class="card"><div class="lbl">Продажи<span class="ic">✓</span></div><div class="big" id="vWon"></div></div>
     </div>
     <div class="row4">
-      <div class="card"><div class="lbl">CPL<span class="ic">$</span></div><div class="big" id="vCpl"></div><div class="sub">расход ÷ лиды · план $1,70</div></div>
-      <div class="card"><div class="lbl">CPQL<span class="ic">$</span></div><div class="big" id="vCpq"></div><div class="sub">расход ÷ квалы · план $5,50</div></div>
+      <div class="card"><div class="lbl">Цена лида<span class="ic">$</span></div><div class="big" id="vCpl"></div><div class="sub">расход ÷ лиды · план $1,70</div></div>
+      <div class="card"><div class="lbl">Цена квал. лида<span class="ic">$</span></div><div class="big" id="vCpq"></div><div class="sub">расход ÷ квалы · план $5,50</div></div>
       <div class="card"><div class="lbl">Цена продажи<span class="ic">$</span></div><div class="big" id="vCps"></div></div>
       <div class="card"><div class="lbl">Средний чек<span class="ic">🧾</span></div><div class="big" id="vAvg"></div><div class="sub" id="vAvgS"></div></div>
     </div>
@@ -284,7 +283,7 @@ function totals(){
 }
 function render(){
   if(!D)return;var t=totals(),j=t.j;
-  var steps=(ST.typ==='o'?[]:[['Показы',t.impr],['Клики',t.clicks]]).concat([['Заявки',j[0]],['Лиды',j[1]],['Квал. лиды',j[2]],['Встречи',j[3]],['Продажи',t.sales]]);
+  var steps=(ST.typ==='o'?[]:[['Показы',t.impr],['Клики',t.clicks]]).concat([['Лиды',j[1]],['Квал. лиды',j[2]],['Встречи',j[3]],['Продажи',t.sales]]);
   var cols=['#1d4ed8','#2563eb','#3b82f6','#60a5fa','#93c5fd','#a5c4fd','#bfdbfe'];
   var mxv=Math.max(1,steps[0][1]);
   $('fun').innerHTML=steps.map(function(s,i){var prev=i?steps[i-1][1]:null;var w=s[1]>0?Math.max(2,Math.log10(s[1]+1)/Math.log10(mxv+1)*100):0;
@@ -292,14 +291,14 @@ function render(){
   $('vSpend').textContent=usd(t.spend);$('vRev').textContent=usd(t.rev);
   $('vRevL').textContent='Оборот';
   var ratio=t.spend&&t.rev?t.rev/t.spend:0;$('vBar').style.width=Math.min(100,ratio*100)+'%';
-  var hasRev=t.revK!=null;$('vRevBox').hidden=!hasRev;$('vBarBox').hidden=!hasRev;$('vBarT').hidden=!hasRev;$('vBarT').textContent=hasRev?nf(t.revK)+' сом · выручка по договорам за период':'';
-  $('vZay').textContent=nf(j[0]);
+  var hasRev=false;$('vRevBox').hidden=!hasRev;$('vBarBox').hidden=!hasRev;$('vBarT').hidden=!hasRev;$('vBarT').textContent=hasRev?nf(t.revK)+' сом · выручка по договорам за период':'';
+  
   
   $('vLeads').textContent=nf(j[1]);$('vQ').textContent=nf(j[2]);
   $('vNaz').textContent=nf(j[3]);$('vProv').textContent=nf(j[4]);$('vPre').textContent=nf(j[5]);$('vWon').textContent=nf(t.sales);
   var S=t.s;$('sLt').textContent=nf(S[0]);$('sQf').textContent=nf(S[4]);$('sQai').textContent='квалы ОП: '+nf(S[2])+' · AI: '+nf(S[3]);
   $('sSal').textContent=nf(S[7]);$('sRev').textContent=nf(S[8])+' сом';$('sRevS').textContent='≈ '+usd(S[8]/FX)+(S[7]?' · ср. чек '+nf(S[8]/S[7])+' сом':'');
-  $('vQs').textContent=srcOk('T')&&srcOk('t')?'таргет: '+nf(S[4])+' · Тильда: '+nf(j[2]-S[4]):'';
+  $('vQs').textContent=ST.typ==='all'?'таргет: '+nf(S[4])+' · органика: '+nf(S[5])+' · Тильда: '+nf(j[2]-S[4]-S[5]):'';
   var cpl=t.spend&&j[1]?t.spend/j[1]:null,cpq=t.spend&&j[2]?t.spend/j[2]:null,cps=t.spend&&t.sales?t.spend/t.sales:null;
   // цена лида и квала таргета — как в ССП: затраты ÷ лиды/квалы с таргета
   if(ST.typ==='all'||ST.typ==='t'){var sp9=t.s[9];cpl=S[0]?sp9/S[0]:null;cpq=S[4]?sp9/S[4]:null;}
@@ -323,7 +322,7 @@ function applyVis(){ // у органики — только то, что к н�
   vis('sLt',ST.typ==='all');vis('sQf',ST.typ==='all'); // на других кнопках дублируют «Лиды»/«Квалы»
   // ровная сетка: карточки в ряду делят ширину поровну
   var mob=window.innerWidth<=640;
-  var g=document.querySelector('.grid');g.style.gridTemplateColumns=org&&window.innerWidth>1180?'minmax(360px,1.7fr) repeat(3,minmax(120px,1fr))':'';
+  var g=document.querySelector('.grid');g.style.gridTemplateColumns=org&&window.innerWidth>1180?'minmax(360px,1.7fr) repeat(2,minmax(120px,1fr))':'';
   document.querySelectorAll('.row2,.row4,.row5,.row3').forEach(function(r){var n=[].filter.call(r.children,function(c){return !c.hidden}).length;r.hidden=!n;r.style.gridTemplateColumns=n&&!mob?'repeat('+n+',1fr)':'';});
   var ch=$('ch').closest('.card');if(ch)ch.hidden=org;
   document.querySelectorAll('#tabs button').forEach(function(b){var ads=['camp','adset','ad'].indexOf(b.dataset.l)>=0;b.hidden=org&&ads});
@@ -361,7 +360,7 @@ function drawChart(){
 
 /* ---------- table ---------- */
 var COLS_AD=[['name','Название'],['status','Статус'],['spend','Расход'],['impr','Показы'],['reach','Охват'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['fb','Заявки FB / сайт'],['cpz','Цена заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['l2q','Лид→Квал'],['cpq','Цена квал.'],['naz','Встречи'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
-var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки FB / сайт'],['zay','Заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
+var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки FB / сайт'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
 var COLS_SALES=[['date','Дата покупки'],['name','ФИО'],['src','Источник'],['pkg','Пакет'],['sum','Сумма, сом'],['cty','Страна'],['req','Дата заявки'],['cyc','Дней до покупки']];
 function zr(){return {spend:0,impr:0,reach:0,clicks:0,fb:0,zay:0,lid:0,q:0,naz:0,prov:0,pre:0,won:0,sale:0,rev:0,slt:0,sqf:0,sqop:0,lt:0,lo:0,qt:0,qo:0}}
 var COLS_CTY=[['name','Страна'],['spend','Расход'],['lid','Лиды'],['lt','Лиды таргет'],['lo','Лиды органика'],['cpl','Цена лида'],['q','Квалы'],['qt','Квалы таргет'],['qo','Квалы органика'],['cpq','Цена квала'],['l2q','Лид→Квал'],['naz','Назначено'],['prov','Проведено'],['sale','Продажи'],['rev','Выручка']];
