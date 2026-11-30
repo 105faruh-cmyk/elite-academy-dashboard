@@ -307,6 +307,7 @@ function render(){
   tone($('vCpl'),'cpl',cpl);tone($('vCpq'),'cpq',cpq);
   var sc=t.s[7];$('vAvg').textContent=sc?nf(t.s[8]/sc)+' сом':'—';$('vAvgS').textContent=sc?'≈ '+usd(t.s[8]/sc/FX):'';
   var romi=t.spend&&t.rev!=null?(t.rev-t.spend)/t.spend:null,roas=t.spend&&t.rev!=null?t.rev/t.spend:null;
+  ['vRomi','vRoas','vPay'].forEach(function(id){var c=$(id).closest('.card');if(c)c.hidden=t.rev==null});
   $('vRomi').textContent=romi==null?'—':(romi>0?'+':'')+nf(romi*100)+'%';$('vRomi').className='big '+(romi==null?'':romi>=0?'pos':'neg');
   $('vRoas').textContent=roas==null?'—':nf(roas*100)+'%';
   $('vPay').textContent=roas==null?'—':nf(roas,2)+' X';
@@ -315,7 +316,7 @@ function render(){
 function applyVis(){ // у органики — только то, что к ней относится
   var org=ST.typ==='o';
   var vis=function(id,on){var c=$(id).closest('.card');if(c)c.hidden=!on};
-  ['vSpend','vCpl','vCpq','vCps','sLt','sQf','sSal','sRev','vRomi','vRoas','vPay'].forEach(function(id){vis(id,!org)});
+  ['vSpend','vCpl','vCpq','vCps','sLt','sQf','sSal','sRev'].forEach(function(id){vis(id,!org)});
   document.querySelectorAll('.row2,.row4,.row5,.row3').forEach(function(r){r.hidden=![].some.call(r.children,function(c){return !c.hidden})});
   var ch=$('ch').closest('.card');if(ch)ch.hidden=org;
   document.querySelectorAll('#tabs button').forEach(function(b){var ads=['camp','adset','ad'].indexOf(b.dataset.l)>=0;b.hidden=org&&ads});
