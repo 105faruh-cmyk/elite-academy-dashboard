@@ -39,7 +39,7 @@ h1{font-size:40px;font-weight:800;margin:2px 0 0;letter-spacing:-.02em}
 .chart{grid-column:1 / -1}
 .x{color:var(--blue)}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
-.dp{position:relative}
+.dp{position:relative;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.dp .upd{margin:0;text-align:right;max-width:220px;line-height:1.35}
 .dpbtn{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600}
 .dpbtn:hover,.dpbtn[aria-expanded=true]{border-color:var(--blue)}
 .pop{position:absolute;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(15,23,42,.14);padding:16px;width:330px;z-index:20}
@@ -104,9 +104,10 @@ svg text{font-family:inherit}
 
 <div class="wrap" id="app" hidden>
   <div class="top">
-    <div><img src="logo.png" alt="Elite Academy" class="logo"><div class="upd" id="upd"></div></div>
+    <div><img src="logo.png" alt="Elite Academy" class="logo"></div>
     <div class="dp">
-      <button class="dpbtn" id="rf" title="Загрузить свежие данные" style="margin-right:8px">⟳ <span id="rfl">Обновить</span></button>
+      <div class="upd" id="upd"></div>
+      <button class="dpbtn" id="rf" title="Загрузить свежие данные">⟳ <span id="rfl">Обновить</span></button>
       <button class="dpbtn" id="dpb" aria-expanded="false" aria-haspopup="dialog">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
         <span id="dpl"></span><span style="color:var(--mut)">▾</span>
@@ -240,7 +241,7 @@ function prep(){
   // средний чек — по ССП за все дни, где есть продажи
   var s=0,r=0;Object.keys(D.ssp||{}).forEach(function(d){var x=D.ssp[d];if(x&&x[7]){s+=x[7];r+=x[8]||0}});AVG_KGS=s?r/s:(D.avg_check_kgs||0);
   TODAY_PREV=TODAY;DAYS=Object.keys(all).sort();TODAY=DAYS[DAYS.length-1];
-  $('upd').textContent='Обновлено '+new Date(D.updated).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · данные с '+fmtD(DAYS[0])+' по '+fmtD(TODAY);
+  $('upd').innerHTML='Обновлено '+new Date(D.updated).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'<br>данные с '+fmtD(DAYS[0])+' по '+fmtD(TODAY);
 }
 function init(){
   prep();
