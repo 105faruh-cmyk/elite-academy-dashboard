@@ -52,6 +52,8 @@ if os.path.exists(P('tilda.json')):
         else: tidx[c[0]] = len(D['tads']); D['tads'].append(c)
     for d, rows in T['days'].items():
         D['tmeta'][d] = [[tidx[r[0]]] + r[1:] for r in rows]
+# Карта кодовых слов → объявления (для продаж по объявлениям)
+D['cw'] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'codewords.json')))
 # По странам из ССП (План-Факт): countries.json = {"fields":[...], "c":{страна:{день:[...]}}}
 if os.path.exists(P('countries.json')):
     D['cty'] = json.load(open(P('countries.json')))
