@@ -269,7 +269,9 @@ function jday(d){ // [заявки,лиды,квалы,назначено,про
 function buyerOk(b){return ST.typ==='all'?b[1]==='t':ST.typ==='T'?b[2]==='Тильда':(b[1]==='t'&&b[2]!=='Тильда')}
 function salesDay(d){var n=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b))n++});return n}
 function revDay(d){var r=0,k=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b)&&b[7]){r+=b[7];k++}});return [r,k]}
-function mday(d){var o={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0};(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!srcOk(a[5]))return;o.spend+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];if(a[5]==='T')o.fbT+=r[5];else o.fb+=r[5]});return o}
+function mday(d){var o={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0},st=0,sT=0;(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!srcOk(a[5]))return;if(a[5]==='T')sT+=r[1];else st+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];if(a[5]==='T')o.fbT+=r[5];else o.fb+=r[5]});
+  // расход таргета — из ССП («Затраты на рекламу»), Тильда — из кабинета FB
+  var x=D.ssp&&D.ssp[d];if(srcOk('t')&&x&&x[9]!=null)st=x[9];o.spend=st+sT;return o}
 function totals(){
   var t={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0,j:[0,0,0,0,0,0,0,0,0],sales:0,revK:0,revN:0};
   DAYS.forEach(function(d){if(!inR(d))return;var m=mday(d);['spend','impr','reach','clicks','fb','fbT'].forEach(function(k){t[k]+=m[k]});var j=jday(d);for(var i=0;i<9;i++)t.j[i]+=j[i];t.sales+=salesDay(d);var rv=revDay(d);t.revK+=rv[0];t.revN+=rv[1];});
