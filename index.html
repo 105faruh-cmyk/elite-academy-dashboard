@@ -119,7 +119,7 @@ svg text{font-family:inherit}
   </div>
 
   <div class="chips" id="types" role="group" aria-label="Тип лидов">
-    <button data-t="all" class="on">Вся реклама</button><button data-t="t">Таргет</button><button data-t="T">Тильда</button>
+    <button data-t="all" class="on">Все</button><button data-t="t">Таргет</button><button data-t="T">Тильда</button><button data-t="R">Трафик</button><button data-t="o">Органика</button>
   </div>
   <div class="grid">
     <div class="card funnel">
@@ -229,7 +229,7 @@ function fmtLong(s){return fmtD(s)+'.'+s.slice(0,4)}
 function prep(){
   FX=D.fx_kgs||87.45;
   // объявления основного кабинета (t) + кампании кабинета Тильды (T)
-  ADS=D.ads.map(function(a){return a.slice(0,5).concat([/тильд|tilda/i.test(a[2]||'')?'T':'t'])});var off=ADS.length;
+  ADS=D.ads.map(function(a){var c=a[2]||'';return a.slice(0,5).concat([/тильд|tilda/i.test(c)?'T':/трафик|ретаргет/i.test(c)?'R':'t'])});var off=ADS.length;
   (D.tads||[]).forEach(function(c){ADS.push([c[0],c[1],c[1],c[1],c[2],'T'])});
   META={};var all={};
   Object.keys(D.meta).forEach(function(d){META[d]=(D.meta[d]||[]).slice();all[d]=1});
@@ -261,12 +261,13 @@ function inR(d){return d>=ST.from&&d<=ST.to}
 function srcOk(s){return ST.typ==='all'||ST.typ===s}
 function jday(d){ // [заявки,лиды,квалы,назначено,проведено,предоплата,успешно,выручкаKGS,с бюджетом] по типам t/T
   var o=[0,0,0,0,0,0,0,0,0],m=D.j[d]||{};
-  ['t','T'].forEach(function(t){if(!srcOk(t)||!m[t])return;for(var i=0;i<9;i++)o[i]+=m[t][i]||0});
+  ['t','T','o'].forEach(function(t){if(!srcOk(t)||!m[t])return;for(var i=0;i<9;i++)o[i]+=m[t][i]||0});
   // лиды и квалы таргета — из ССП (как в таблицах), Тильда — из журнала amo
   var x=D.ssp&&D.ssp[d];
   if(x&&srcOk('t')){var mt=m.t||[0,0,0];if(x[0]!=null)o[1]+=x[0]-(mt[1]||0);if(x[4]!=null)o[2]+=x[4]-(mt[2]||0);}
+  if(x&&srcOk('o')){var mo=m.o||[0,0,0];if(x[1]!=null)o[1]+=x[1]-(mo[1]||0);if(x[5]!=null)o[2]+=x[5]-(mo[2]||0);}
   return o;}
-function buyerOk(b){return ST.typ==='all'?b[1]==='t':ST.typ==='T'?b[2]==='Тильда':(b[1]==='t'&&b[2]!=='Тильда')}
+function buyerOk(b){var y=ST.typ;return y==='all'?true:y==='T'?b[2]==='Тильда':y==='t'?(b[1]==='t'&&b[2]!=='Тильда'):y==='o'?b[1]==='o':false}
 function salesDay(d){var n=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b))n++});return n}
 function revDay(d){var r=0,k=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b)&&b[7]){r+=b[7];k++}});return [r,k]}
 function mday(d){var o={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0},st=0,sT=0;(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!srcOk(a[5]))return;if(a[5]==='T')sT+=r[1];else st+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];if(a[5]==='T')o.fbT+=r[5];else o.fb+=r[5]});
@@ -276,7 +277,7 @@ function totals(){
   var t={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0,j:[0,0,0,0,0,0,0,0,0],sales:0,revK:0,revN:0};
   DAYS.forEach(function(d){if(!inR(d))return;var m=mday(d);['spend','impr','reach','clicks','fb','fbT'].forEach(function(k){t[k]+=m[k]});var j=jday(d);for(var i=0;i<9;i++)t.j[i]+=j[i];t.sales+=salesDay(d);var rv=revDay(d);t.revK+=rv[0];t.revN+=rv[1];});
   t.s=[0,0,0,0,0,0,0,0,0];DAYS.forEach(function(d){if(!inR(d))return;var x=D.ssp&&D.ssp[d];if(!x)return;for(var i=0;i<9;i++)t.s[i]+=x[i]||0;});
-  t.revK=t.s[8];t.rev=t.revK/FX;return t;
+  t.revK=ST.typ==='all'?t.s[8]:null;t.rev=t.revK==null?null:t.revK/FX;return t;
 }
 function render(){
   if(!D)return;var t=totals(),j=t.j;
@@ -287,8 +288,8 @@ function render(){
     return '<div class="fr"><div class="ft">'+s[0]+'</div><div class="fb"><i style="width:'+w+'%;background:'+cols[i]+'"></i></div><div class="fn"><b>'+nf(s[1])+'</b><span>'+(i?pct(prev?s[1]/prev:null):'')+'</span></div></div>'}).join('');
   $('vSpend').textContent=usd(t.spend);$('vRev').textContent=usd(t.rev);
   $('vRevL').textContent='Оборот';
-  var ratio=t.spend?t.rev/t.spend:0;$('vBar').style.width=Math.min(100,ratio*100)+'%';
-  $('vBarT').textContent=nf(t.revK)+' сом · выручка по договорам за период';
+  var ratio=t.spend&&t.rev?t.rev/t.spend:0;$('vBar').style.width=Math.min(100,ratio*100)+'%';
+  $('vBarT').textContent=t.revK==null?'оборот считается только по всем источникам — выберите «Все»':nf(t.revK)+' сом · выручка по договорам за период';
   $('vZay').textContent=nf(j[0]);
   
   $('vLeads').textContent=nf(j[1]);$('vQ').textContent=nf(j[2]);
@@ -296,11 +297,11 @@ function render(){
   var S=t.s;$('sLt').textContent=nf(S[0]);$('sQf').textContent=nf(S[4]);$('sQai').textContent='квалы ОП: '+nf(S[2])+' · AI: '+nf(S[3]);
   $('sSal').textContent=nf(S[7]);$('sRev').textContent=nf(S[8])+' сом';$('sRevS').textContent='≈ '+usd(S[8]/FX)+(S[7]?' · ср. чек '+nf(S[8]/S[7])+' сом':'');
   $('vQs').textContent=srcOk('T')&&srcOk('t')?'таргет: '+nf(S[4])+' · Тильда: '+nf(j[2]-S[4]):'';
-  var cpl=j[1]?t.spend/j[1]:null,cpq=j[2]?t.spend/j[2]:null,cps=t.sales?t.spend/t.sales:null;
+  var cpl=t.spend&&j[1]?t.spend/j[1]:null,cpq=t.spend&&j[2]?t.spend/j[2]:null,cps=t.spend&&t.sales?t.spend/t.sales:null;
   $('vCpl').textContent=usd(cpl);$('vCpq').textContent=usd(cpq);$('vCps').textContent=usd(cps);
   tone($('vCpl'),'cpl',cpl);tone($('vCpq'),'cpq',cpq);
-  var sc=t.s[7];$('vAvg').textContent=sc?nf(t.revK/sc)+' сом':'—';$('vAvgS').textContent=sc?'≈ '+usd(t.revK/sc/FX):'';
-  var romi=t.spend?(t.rev-t.spend)/t.spend:null,roas=t.spend?t.rev/t.spend:null;
+  var sc=t.s[7];$('vAvg').textContent=sc?nf(t.s[8]/sc)+' сом':'—';$('vAvgS').textContent=sc?'≈ '+usd(t.s[8]/sc/FX):'';
+  var romi=t.spend&&t.rev!=null?(t.rev-t.spend)/t.spend:null,roas=t.spend&&t.rev!=null?t.rev/t.spend:null;
   $('vRomi').textContent=romi==null?'—':(romi>0?'+':'')+nf(romi*100)+'%';$('vRomi').className='big '+(romi==null?'':romi>=0?'pos':'neg');
   $('vRoas').textContent=roas==null?'—':nf(roas*100)+'%';
   $('vPay').textContent=roas==null?'—':nf(roas,2)+' X';
@@ -352,13 +353,13 @@ function rowsFor(level){
   }
   if(level==='day'){
     return DAYS.filter(inR).map(function(d){var o=zr(),m=mday(d),j=jday(d);['spend','impr','reach','clicks'].forEach(function(k){o[k]=m[k]});o.fb=m.fb+m.fbT;
-      o.zay=j[0];o.lid=j[1];o.q=j[2];o.naz=j[3];o.prov=j[4];o.pre=j[5];o.sale=salesDay(d);o.rev=(((D.ssp&&D.ssp[d])||[])[8]||0)/FX;o.name=fmtLong(d);o.date=d;var x=(D.ssp&&D.ssp[d])||[];o.sqop=x[2]||0;return finish(o)});
+      o.zay=j[0];o.lid=j[1];o.q=j[2];o.naz=j[3];o.prov=j[4];o.pre=j[5];o.sale=salesDay(d);o.rev=ST.typ==='all'?(((D.ssp&&D.ssp[d])||[])[8]||0)/FX:0;o.name=fmtLong(d);o.date=d;var x=(D.ssp&&D.ssp[d])||[];o.sqop=x[2]||0;return finish(o)});
   }
   var map={};
   var keyOf=function(a){return level==='ad'?a[0]:level==='adset'?a[3]+'|'+a[2]:a[2]};
   var cl=function(s){return (s||'').replace(/^\s*"[^"]*"\s*/,'')};
   var mk=function(a){var nm=level==='ad'?a[1]:level==='adset'?cl(a[3]):cl(a[2]);
-    var sub=a[5]==='T'?'Тильда · сайт':level==='ad'||level==='adset'?cl(a[2]):'';
+    var sub=a[5]==='T'?'Тильда · сайт':a[5]==='R'?'Трафик · '+cl(a[2]):level==='ad'||level==='adset'?cl(a[2]):'';
     return Object.assign(zr(),{name:nm,sub:sub,status:'',act:false})};
   DAYS.forEach(function(d){if(!inR(d))return;
     (META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!srcOk(a[5]))return;var k=keyOf(a);var o=map[k]||(map[k]=mk(a));o.spend+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];o.fb+=r[5];if(r[1]>0&&/ACTIVE/.test(a[4]))o.act=true;if(level==='ad')o.status=a[4];});
