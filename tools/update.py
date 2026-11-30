@@ -3,7 +3,8 @@
 IN_DIR содержит:
   meta.json  — ad-level Meta по дням (поля как ads_get_ad_entities: date_start,id,name,campaign_name,adset_name,
                effective_status,amount_spent,impressions,reach,clicks,actions:onsite_conversion.messaging_conversation_started_7d)
-  ssp.json   — {"2026-11-01":[лиды таргет, лиды органика, квалы ОП, квалы AI, квалы таргет, квалы органика, назначено],...}
+  ssp.json   — {"2026-11-01":[лиды таргет, лиды органика, квалы ОП, квалы AI, квалы таргет, квалы органика, назначено, продажи, выручка KGS],...}
+  tilda.json — кампании кабинета Тильды по дням; buyers.json — купившие из «Анализ купивших»
   amo.json   — {"Z":{"MM-DD|typ":n}, "J":{"MM-DD":{typ:[0,lid,q,naz,prov,pre,won,revKGS,priced]}}}  (typ: t/o/T/'' )
   ag.txt     — токены "DDsCCcode:n[/rev]" (DD день события, s этап 1-5, CC день создания, code кодовое слово или TPL)
 Дни, которые есть во входных файлах, заменяются целиком; остальные остаются как были."""
@@ -41,6 +42,19 @@ if os.path.exists(P('skv.json')):
     D.setdefault('skv', {}).update(json.load(open(P('skv.json'))))
 if os.path.exists(P('ssp.json')):
     D['ssp'].update(json.load(open(P('ssp.json'))))
+# Тильда — отдельный кабинет (act 1057917596852178), по кампаниям и дням:
+# tilda.json = {"camps":[[id,name,status]], "days":{"YYYY-MM-DD":[[camp_id,spend,impr,reach,clicks,pixel_leads]]}}
+if os.path.exists(P('tilda.json')):
+    T = json.load(open(P('tilda.json'))); D.setdefault('tads', []); D.setdefault('tmeta', {})
+    tidx = {a[0]: i for i, a in enumerate(D['tads'])}
+    for c in T['camps']:
+        if c[0] in tidx: D['tads'][tidx[c[0]]] = c
+        else: tidx[c[0]] = len(D['tads']); D['tads'].append(c)
+    for d, rows in T['days'].items():
+        D['tmeta'][d] = [[tidx[r[0]]] + r[1:] for r in rows]
+# Купившие из таблицы «Анализ купивших»: [ФИО, t/o, слово, дата покупки, дата заявки, пакет, страна]
+if os.path.exists(P('buyers.json')):
+    D['buyers'] = json.load(open(P('buyers.json')))
 
 active = collections.defaultdict(set)
 for d, rows in D['meta'].items():
