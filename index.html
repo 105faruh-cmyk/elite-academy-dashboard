@@ -129,7 +129,7 @@ svg text{font-family:inherit}
     <div class="card spend">
       <div class="sr">
         <div><div class="lbl">Расход</div><div class="big" id="vSpend"></div></div>
-        <div class="r"><div class="lbl" style="justify-content:flex-end" id="vRevL">Доход</div><div class="big" id="vRev"></div></div>
+        <div class="r"><div class="lbl" style="justify-content:flex-end" id="vRevL">Оборот</div><div class="big" id="vRev"></div></div>
       </div>
       <div class="bar"><i id="vBar" style="width:0"></i></div>
       <div class="sub" id="vBarT"></div>
@@ -141,7 +141,7 @@ svg text{font-family:inherit}
       <div class="card"><div class="lbl">Назначено<span class="ic">📅</span></div><div class="big" id="vNaz"></div></div>
       <div class="card"><div class="lbl">Проведено<span class="ic">💬</span></div><div class="big" id="vProv"></div></div>
       <div class="card"><div class="lbl">Предоплата<span class="ic">₽</span></div><div class="big" id="vPre"></div></div>
-      <div class="card"><div class="lbl">Продажи<span class="ic">✓</span></div><div class="big" id="vWon"></div><div class="sub">из таблицы «Анализ купивших»</div></div>
+      <div class="card"><div class="lbl">Продажи<span class="ic">✓</span></div><div class="big" id="vWon"></div><div class="sub" id="vWonS">из таблицы «Анализ купивших»</div></div>
     </div>
     <div class="row4">
       <div class="card"><div class="lbl">CPL<span class="ic">$</span></div><div class="big" id="vCpl"></div><div class="sub">расход ÷ лиды (таргет — по ССП) · план $1,70</div></div>
@@ -156,9 +156,9 @@ svg text{font-family:inherit}
       <div class="card"><div class="lbl">Выручка · ССП<span class="ic">₽</span></div><div class="big" id="sRev"></div><div class="sub" id="sRevS"></div></div>
     </div>
     <div class="row3">
-      <div class="card"><div class="lbl">ROMI<span class="ic">%</span></div><div class="big" id="vRomi"></div><div class="sub">(доход − расход) ÷ расход</div></div>
-      <div class="card"><div class="lbl">ROAS<span class="ic">↗</span></div><div class="big" id="vRoas"></div><div class="sub">доход ÷ расход, в процентах</div></div>
-      <div class="card"><div class="lbl">Окупаемость<span class="ic">×</span></div><div class="big x" id="vPay"></div><div class="sub">во сколько раз доход больше расхода</div></div>
+      <div class="card"><div class="lbl">ROMI<span class="ic">%</span></div><div class="big" id="vRomi"></div><div class="sub">(оборот − расход) ÷ расход</div></div>
+      <div class="card"><div class="lbl">ROAS<span class="ic">↗</span></div><div class="big" id="vRoas"></div><div class="sub">оборот ÷ расход, в процентах</div></div>
+      <div class="card"><div class="lbl">Окупаемость<span class="ic">×</span></div><div class="big x" id="vPay"></div><div class="sub">во сколько раз оборот больше расхода</div></div>
     </div>
     <div class="card chart">
       <div class="lbl">Динамика по дням</div>
@@ -268,12 +268,13 @@ function jday(d){ // [заявки,лиды,квалы,назначено,про
   return o;}
 function buyerOk(b){return ST.typ==='all'?b[1]==='t':ST.typ==='T'?b[2]==='Тильда':(b[1]==='t'&&b[2]!=='Тильда')}
 function salesDay(d){var n=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b))n++});return n}
+function revDay(d){var r=0,k=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b)&&b[7]){r+=b[7];k++}});return [r,k]}
 function mday(d){var o={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0};(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!srcOk(a[5]))return;o.spend+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];if(a[5]==='T')o.fbT+=r[5];else o.fb+=r[5]});return o}
 function totals(){
-  var t={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0,j:[0,0,0,0,0,0,0,0,0],sales:0};
-  DAYS.forEach(function(d){if(!inR(d))return;var m=mday(d);['spend','impr','reach','clicks','fb','fbT'].forEach(function(k){t[k]+=m[k]});var j=jday(d);for(var i=0;i<9;i++)t.j[i]+=j[i];t.sales+=salesDay(d);});
+  var t={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0,j:[0,0,0,0,0,0,0,0,0],sales:0,revK:0,revN:0};
+  DAYS.forEach(function(d){if(!inR(d))return;var m=mday(d);['spend','impr','reach','clicks','fb','fbT'].forEach(function(k){t[k]+=m[k]});var j=jday(d);for(var i=0;i<9;i++)t.j[i]+=j[i];t.sales+=salesDay(d);var rv=revDay(d);t.revK+=rv[0];t.revN+=rv[1];});
   t.s=[0,0,0,0,0,0,0,0,0];DAYS.forEach(function(d){if(!inR(d))return;var x=D.ssp&&D.ssp[d];if(!x)return;for(var i=0;i<9;i++)t.s[i]+=x[i]||0;});
-  t.rev=t.sales*AVG_KGS/FX;return t;
+  t.rev=t.revK/FX;return t;
 }
 function render(){
   if(!D)return;var t=totals(),j=t.j;
@@ -283,20 +284,20 @@ function render(){
   $('fun').innerHTML=steps.map(function(s,i){var prev=i?steps[i-1][1]:null;var w=s[1]>0?Math.max(2,Math.log10(s[1]+1)/Math.log10(mxv+1)*100):0;
     return '<div class="fr"><div class="ft">'+s[0]+'</div><div class="fb"><i style="width:'+w+'%;background:'+cols[i]+'"></i></div><div class="fn"><b>'+nf(s[1])+'</b><span>'+(i?pct(prev?s[1]/prev:null):'')+'</span></div></div>'}).join('');
   $('vSpend').textContent=usd(t.spend);$('vRev').textContent=usd(t.rev);
-  $('vRevL').textContent='Доход (оценка)';
+  $('vRevL').textContent='Оборот';
   var ratio=t.spend?t.rev/t.spend:0;$('vBar').style.width=Math.min(100,ratio*100)+'%';
-  $('vBarT').textContent=t.spend?('Доход покрывает расход на '+nf(ratio*100)+'% · '+t.sales+' продаж × средний чек ССП '+usd(AVG_KGS/FX)):'';
+  $('vBarT').textContent=nf(t.revK)+' сом · сумма известна у '+t.revN+' из '+t.sales+' продаж'+(t.revN<t.sales?' — заполните «Сумму» в «Анализе купивших»':'');
   $('vZay').textContent=nf(j[0]);
   $('vZayS').textContent=[srcOk('t')?'переписок с рекламы FB: '+nf(t.fb):'',srcOk('T')?'заявок с сайта (пиксель): '+nf(t.fbT):''].filter(Boolean).join(' · ');
   $('vLeads').textContent=nf(j[1]);$('vQ').textContent=nf(j[2]);
-  $('vNaz').textContent=nf(j[3]);$('vProv').textContent=nf(j[4]);$('vPre').textContent=nf(j[5]);$('vWon').textContent=nf(t.sales);
+  $('vNaz').textContent=nf(j[3]);$('vProv').textContent=nf(j[4]);$('vPre').textContent=nf(j[5]);$('vWon').textContent=nf(t.sales);$('vWonS').textContent=(ST.typ==='T'?'с Тильды':ST.typ==='t'?'с таргета (без Тильды)':'с таргета, включая Тильду')+' · «Анализ купивших»';
   var S=t.s;$('sLt').textContent=nf(S[0]);$('sQf').textContent=nf(S[4]);$('sQai').textContent='квалы ОП: '+nf(S[2])+' · AI: '+nf(S[3]);
   $('sSal').textContent=nf(S[7]);$('sRev').textContent=nf(S[8])+' сом';$('sRevS').textContent='≈ '+usd(S[8]/FX)+(S[7]?' · ср. чек '+nf(S[8]/S[7])+' сом':'');
   $('vQs').textContent=srcOk('T')&&srcOk('t')?'таргет по ССП: '+nf(S[4])+' · Тильда: '+nf(j[2]-S[4]):'';
   var cpl=j[1]?t.spend/j[1]:null,cpq=j[2]?t.spend/j[2]:null,cps=t.sales?t.spend/t.sales:null;
   $('vCpl').textContent=usd(cpl);$('vCpq').textContent=usd(cpq);$('vCps').textContent=usd(cps);
   tone($('vCpl'),'cpl',cpl);tone($('vCpq'),'cpq',cpq);
-  $('vAvg').textContent=usd(AVG_KGS/FX);$('vAvgS').textContent='по ССП: '+nf(AVG_KGS)+' сом';
+  $('vAvg').textContent=t.revN?nf(t.revK/t.revN)+' сом':'—';$('vAvgS').textContent=t.revN?'≈ '+usd(t.revK/t.revN/FX)+' · по '+t.revN+' продажам с суммой':'нет сумм';
   var romi=t.spend?(t.rev-t.spend)/t.spend:null,roas=t.spend?t.rev/t.spend:null;
   $('vRomi').textContent=romi==null?'—':(romi>0?'+':'')+nf(romi*100)+'%';$('vRomi').className='big '+(romi==null?'':romi>=0?'pos':'neg');
   $('vRoas').textContent=roas==null?'—':nf(roas*100)+'%';
@@ -336,7 +337,7 @@ function drawChart(){
 /* ---------- table ---------- */
 var COLS_AD=[['name','Название'],['status','Статус'],['spend','Расход'],['impr','Показы'],['reach','Охват'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['fb','Заявки FB / сайт'],['cpz','Цена заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['l2q','Лид→Квал'],['cpq','Цена квал.'],['naz','Встречи'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
 var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки FB / сайт'],['zay','Заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП ССП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
-var COLS_SALES=[['date','Дата покупки'],['name','ФИО'],['src','Источник'],['pkg','Пакет'],['cty','Страна'],['req','Дата заявки'],['cyc','Дней до покупки']];
+var COLS_SALES=[['date','Дата покупки'],['name','ФИО'],['src','Источник'],['pkg','Пакет'],['sum','Сумма, сом'],['cty','Страна'],['req','Дата заявки'],['cyc','Дней до покупки']];
 function zr(){return {spend:0,impr:0,reach:0,clicks:0,fb:0,zay:0,lid:0,q:0,naz:0,prov:0,pre:0,won:0,sale:0,rev:0,slt:0,sqf:0,sqop:0}}
 function finish(o){o.ctr=o.impr?o.clicks/o.impr:null;o.cpc=o.clicks?o.spend/o.clicks:null;o.cpz=o.fb?o.spend/o.fb:null;o.cpl=o.lid?o.spend/o.lid:null;
   o.l2q=o.lid?o.q/o.lid:null;o.cpq=o.q?o.spend/o.q:null;o.romi=o.spend?(o.rev-o.spend)/o.spend:null;o.roas=o.spend?o.rev/o.spend:null;return o}
@@ -345,11 +346,11 @@ function rowsFor(level){
   if(level==='sales'){
     return (D.buyers||[]).filter(function(b){return b[3]&&inR(b[3])&&buyerOk(b)}).map(function(b){
       var cyc=b[4]?Math.round((new Date(b[3])-new Date(b[4]))/864e5):null;
-      return {date:b[3],name:b[0],src:(b[2]==='Тильда'?'Тильда':b[1]==='t'?'Таргет':'Органика')+(b[2]&&b[2]!=='Тильда'?' · '+b[2]:''),pkg:b[5],cty:b[6],req:b[4],cyc:cyc}});
+      return {date:b[3],name:b[0],src:(b[2]==='Тильда'?'Тильда':b[1]==='t'?'Таргет':'Органика')+(b[2]&&b[2]!=='Тильда'?' · '+b[2]:''),pkg:b[5],sum:b[7]||null,cty:b[6],req:b[4],cyc:cyc}});
   }
   if(level==='day'){
     return DAYS.filter(inR).map(function(d){var o=zr(),m=mday(d),j=jday(d);['spend','impr','reach','clicks'].forEach(function(k){o[k]=m[k]});o.fb=m.fb+m.fbT;
-      o.zay=j[0];o.lid=j[1];o.q=j[2];o.naz=j[3];o.prov=j[4];o.pre=j[5];o.sale=salesDay(d);o.rev=o.sale*AVG_KGS/FX;o.name=fmtLong(d);o.date=d;var x=(D.ssp&&D.ssp[d])||[];o.sqop=x[2]||0;return finish(o)});
+      o.zay=j[0];o.lid=j[1];o.q=j[2];o.naz=j[3];o.prov=j[4];o.pre=j[5];o.sale=salesDay(d);o.rev=revDay(d)[0]/FX;o.name=fmtLong(d);o.date=d;var x=(D.ssp&&D.ssp[d])||[];o.sqop=x[2]||0;return finish(o)});
   }
   var map={};
   var keyOf=function(a){return level==='ad'?a[0]:level==='adset'?a[3]+'|'+a[2]:a[2]};
@@ -381,7 +382,7 @@ function renderTable(){
   document.querySelectorAll('#th th').forEach(function(th){th.addEventListener('click',function(){var kk=th.dataset.k;if(ST.sort===kk)ST.asc=!ST.asc;else{ST.sort=kk;ST.asc=kk==='name';}renderTable()})});
   if(sales){
     $('tb').innerHTML=rows.map(function(o){return '<tr>'+cols.map(function(c){var v=o[c[0]];
-      if(c[0]==='date'||c[0]==='req')return '<td>'+(v?fmtLong(v):'—')+'</td>';if(c[0]==='cyc')return '<td>'+(v==null?'—':nf(v))+'</td>';return '<td>'+esc(v||'—')+'</td>'}).join('')+'</tr>'}).join('')+
+      if(c[0]==='date'||c[0]==='req')return '<td>'+(v?fmtLong(v):'—')+'</td>';if(c[0]==='sum')return '<td>'+(v?nf(v):'—')+'</td>';if(c[0]==='cyc')return '<td>'+(v==null?'—':nf(v))+'</td>';return '<td>'+esc(v||'—')+'</td>'}).join('')+'</tr>'}).join('')+
       '<tr class="tot"><td>Итого</td><td>'+rows.length+' продаж</td>'+'<td></td>'.repeat(cols.length-2)+'</tr>';
     return;}
   var tot=zr();rows.forEach(function(o){Object.keys(tot).forEach(function(f){tot[f]+=o[f]||0})});tot.name='Итого';finish(tot);
