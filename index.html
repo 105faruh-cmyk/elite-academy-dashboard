@@ -392,7 +392,7 @@ function rowsFor(level){
   var cl=function(s){return (s||'').replace(/^\s*"[^"]*"\s*/,'')};
   var mk=function(a){var nm=level==='ad'?a[1]:level==='adset'?cl(a[3]):cl(a[2]);
     var sub=a[5]==='T'?'Тильда · сайт':a[5]==='R'?'Трафик · '+cl(a[2]):level==='ad'||level==='adset'?cl(a[2]):'';
-    return Object.assign(zr(),{name:nm,sub:sub,status:'',act:false})};
+    return Object.assign(zr(),{name:nm,sub:sub,status:'',act:false,src:a[5]})};
   DAYS.forEach(function(d){if(!inR(d))return;
     (META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!srcOk(a[5]))return;var k=keyOf(a);var o=map[k]||(map[k]=mk(a));o.spend+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];o.fb+=r[5];if(r[1]>0&&/ACTIVE/.test(a[4]))o.act=true;if(level==='ad')o.status=a[4];});
     if(!srcOk('t'))return;
@@ -423,7 +423,10 @@ function renderTable(){
   if(!D)return;var rows=rowsFor(ST.level),sales=ST.level==='sales';
   if(ST.level!=='day'&&ST.level!=='cty'&&!sales){if(!ST.hz)rows=rows.filter(function(o){return o.spend>0||o.lid>0||o.sale>0});}
   if(ST.q&&ST.level!=='day')rows=rows.filter(function(o){return (o.name+' '+(o.sub||o.src||'')).toLowerCase().indexOf(ST.q)>=0});
-  var k=ST.sort;rows.sort(function(a,b){var x=a[k],y=b[k];if(x==null)x=-Infinity;if(y==null)y=-Infinity;if(typeof x==='string')return ST.asc?x.localeCompare(y):y.localeCompare(x);return ST.asc?x-y:y-x});
+  // порядок групп: активные — вовлечённость, трафик, Тильда; выключенные — вовлечённость, Тильда, трафик
+  var grp=function(o){if(!o.src)return 9;var on=/ACTIVE/.test(o.status)&&!/PAUSED/.test(o.status);return on?{t:0,R:1,T:2}[o.src]:{t:3,T:4,R:5}[o.src]};
+  var byGrp=['camp','adset','ad'].indexOf(ST.level)>=0;
+  var k=ST.sort;rows.sort(function(a,b){if(byGrp){var g=grp(a)-grp(b);if(g)return g;}var x=a[k],y=b[k];if(x==null)x=-Infinity;if(y==null)y=-Infinity;if(typeof x==='string')return ST.asc?x.localeCompare(y):y.localeCompare(x);return ST.asc?x-y:y-x});
   var cols=sales?COLS_SALES:ST.level==='day'?COLS_DAY:ST.level==='cty'?COLS_CTY:COLS_AD;
   if(ST.typ==='o')cols=cols.filter(function(c){return ['spend','impr','reach','clicks','ctr','cpc','fb','cpz','cpl','cpq','rev','romi','roas','lt','qt','sqop'].indexOf(c[0])<0});
   $('th').innerHTML='<tr>'+cols.map(function(c){var key=c[0]==='name'&&ST.level==='day'?'date':c[0];return '<th data-k="'+key+'" class="'+(ST.sort===key?'sorted'+(ST.asc?' asc':''):'')+'">'+c[1]+'</th>'}).join('')+'</tr>';
