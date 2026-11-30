@@ -134,7 +134,7 @@ svg text{font-family:inherit}
       <div class="bar"><i id="vBar" style="width:0"></i></div>
       <div class="sub" id="vBarT"></div>
     </div>
-    <div class="card k6"><div class="lbl">Заявки<span class="ic">✉</span></div><div class="big" id="vZay"></div><div class="sub" id="vZayS"></div></div>
+    <div class="card k6"><div class="lbl">Заявки<span class="ic">✉</span></div><div class="big" id="vZay"></div></div>
     <div class="card k6"><div class="lbl">Лиды<span class="ic">👥</span></div><div class="big" id="vLeads"></div></div>
     <div class="card k6"><div class="lbl">Квал. лиды<span class="ic">★</span></div><div class="big" id="vQ"></div><div class="sub" id="vQs"></div></div>
     <div class="row2">
@@ -288,7 +288,7 @@ function render(){
   var ratio=t.spend?t.rev/t.spend:0;$('vBar').style.width=Math.min(100,ratio*100)+'%';
   $('vBarT').textContent=nf(t.revK)+' сом · сумма известна у '+t.revN+' из '+t.sales+' продаж'+(t.revN<t.sales?' — заполните «Сумму» в «Анализе купивших»':'');
   $('vZay').textContent=nf(j[0]);
-  $('vZayS').textContent=[srcOk('t')?'переписок с рекламы FB: '+nf(t.fb):'',srcOk('T')?'заявок с сайта (пиксель): '+nf(t.fbT):''].filter(Boolean).join(' · ');
+  
   $('vLeads').textContent=nf(j[1]);$('vQ').textContent=nf(j[2]);
   $('vNaz').textContent=nf(j[3]);$('vProv').textContent=nf(j[4]);$('vPre').textContent=nf(j[5]);$('vWon').textContent=nf(t.sales);
   var S=t.s;$('sLt').textContent=nf(S[0]);$('sQf').textContent=nf(S[4]);$('sQai').textContent='квалы ОП: '+nf(S[2])+' · AI: '+nf(S[3]);
