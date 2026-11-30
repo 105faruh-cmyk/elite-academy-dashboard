@@ -274,7 +274,7 @@ function totals(){
   var t={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0,j:[0,0,0,0,0,0,0,0,0],sales:0,revK:0,revN:0};
   DAYS.forEach(function(d){if(!inR(d))return;var m=mday(d);['spend','impr','reach','clicks','fb','fbT'].forEach(function(k){t[k]+=m[k]});var j=jday(d);for(var i=0;i<9;i++)t.j[i]+=j[i];t.sales+=salesDay(d);var rv=revDay(d);t.revK+=rv[0];t.revN+=rv[1];});
   t.s=[0,0,0,0,0,0,0,0,0];DAYS.forEach(function(d){if(!inR(d))return;var x=D.ssp&&D.ssp[d];if(!x)return;for(var i=0;i<9;i++)t.s[i]+=x[i]||0;});
-  t.rev=t.revK/FX;return t;
+  t.revK=t.s[8];t.rev=t.revK/FX;return t;
 }
 function render(){
   if(!D)return;var t=totals(),j=t.j;
@@ -286,7 +286,7 @@ function render(){
   $('vSpend').textContent=usd(t.spend);$('vRev').textContent=usd(t.rev);
   $('vRevL').textContent='Оборот';
   var ratio=t.spend?t.rev/t.spend:0;$('vBar').style.width=Math.min(100,ratio*100)+'%';
-  $('vBarT').textContent=nf(t.revK)+' сом · сумма известна у '+t.revN+' из '+t.sales+' продаж'+(t.revN<t.sales?' — заполните «Сумму» в «Анализе купивших»':'');
+  $('vBarT').textContent=nf(t.revK)+' сом · выручка по договорам за период';
   $('vZay').textContent=nf(j[0]);
   
   $('vLeads').textContent=nf(j[1]);$('vQ').textContent=nf(j[2]);
@@ -297,7 +297,7 @@ function render(){
   var cpl=j[1]?t.spend/j[1]:null,cpq=j[2]?t.spend/j[2]:null,cps=t.sales?t.spend/t.sales:null;
   $('vCpl').textContent=usd(cpl);$('vCpq').textContent=usd(cpq);$('vCps').textContent=usd(cps);
   tone($('vCpl'),'cpl',cpl);tone($('vCpq'),'cpq',cpq);
-  $('vAvg').textContent=t.revN?nf(t.revK/t.revN)+' сом':'—';$('vAvgS').textContent=t.revN?'≈ '+usd(t.revK/t.revN/FX)+' · по '+t.revN+' продажам с суммой':'нет сумм';
+  var sc=t.s[7];$('vAvg').textContent=sc?nf(t.revK/sc)+' сом':'—';$('vAvgS').textContent=sc?'≈ '+usd(t.revK/sc/FX):'';
   var romi=t.spend?(t.rev-t.spend)/t.spend:null,roas=t.spend?t.rev/t.spend:null;
   $('vRomi').textContent=romi==null?'—':(romi>0?'+':'')+nf(romi*100)+'%';$('vRomi').className='big '+(romi==null?'':romi>=0?'pos':'neg');
   $('vRoas').textContent=roas==null?'—':nf(roas*100)+'%';
@@ -350,7 +350,7 @@ function rowsFor(level){
   }
   if(level==='day'){
     return DAYS.filter(inR).map(function(d){var o=zr(),m=mday(d),j=jday(d);['spend','impr','reach','clicks'].forEach(function(k){o[k]=m[k]});o.fb=m.fb+m.fbT;
-      o.zay=j[0];o.lid=j[1];o.q=j[2];o.naz=j[3];o.prov=j[4];o.pre=j[5];o.sale=salesDay(d);o.rev=revDay(d)[0]/FX;o.name=fmtLong(d);o.date=d;var x=(D.ssp&&D.ssp[d])||[];o.sqop=x[2]||0;return finish(o)});
+      o.zay=j[0];o.lid=j[1];o.q=j[2];o.naz=j[3];o.prov=j[4];o.pre=j[5];o.sale=salesDay(d);o.rev=(((D.ssp&&D.ssp[d])||[])[8]||0)/FX;o.name=fmtLong(d);o.date=d;var x=(D.ssp&&D.ssp[d])||[];o.sqop=x[2]||0;return finish(o)});
   }
   var map={};
   var keyOf=function(a){return level==='ad'?a[0]:level==='adset'?a[3]+'|'+a[2]:a[2]};
