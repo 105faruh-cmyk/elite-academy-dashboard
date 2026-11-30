@@ -402,7 +402,7 @@ function rowsFor(level){
       if(!SK)o.lid+=r[1];if(!SK||!SKQ)o.q+=r[2];o.naz+=r[3];});
     // лиды и квалы по объявлениям — из «Сквозной аналитики» (как в таблице)
     if(SK){var by={};(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(r[1]>0&&a[5]==='t'){var nk=akey(a[1]);(by[nk]=by[nk]||[]).push(a)}});
-      SK.forEach(function(s){var lst=by[s[0]]||by[s[0].replace(/дубль$/,'')];if(!lst||!lst.length){var o=map['sk|'+s[0]]||(map['sk|'+s[0]]=Object.assign(zr(),{name:s[0],sub:'из сквозной, нет в Meta',status:''}));o.lid+=s[2];if(SKQ)o.q+=s[3];return}
+      SK.forEach(function(s){var lst=by[s[0]]||by[s[0].replace(/дубль$/,'')];if(!lst||!lst.length){var o=map['sk|'+s[0]]||(map['sk|'+s[0]]=Object.assign(zr(),{name:s[0]==='безактивногообъявления'?'Без активного объявления':s[0],sub:s[0]==='безактивногообъявления'?'кодовое слово старых РК или постов':'из сквозной, нет в Meta',status:''}));o.lid+=s[2];if(SKQ)o.q+=s[3];return}
         var w=1/lst.length;lst.forEach(function(a){var k=keyOf(a),o=map[k]||(map[k]=mk(a));o.lid+=s[2]*w;if(SKQ)o.q+=s[3]*w;});});}
   });
   // продажи по объявлениям — из «Анализа купивших» по кодовому слову
