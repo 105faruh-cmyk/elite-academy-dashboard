@@ -141,7 +141,7 @@ svg text{font-family:inherit}
       <div class="card"><div class="lbl">Назначено<span class="ic">📅</span></div><div class="big" id="vNaz"></div></div>
       <div class="card"><div class="lbl">Проведено<span class="ic">💬</span></div><div class="big" id="vProv"></div></div>
       <div class="card"><div class="lbl">Предоплата<span class="ic">₽</span></div><div class="big" id="vPre"></div></div>
-      <div class="card"><div class="lbl">Продажи<span class="ic">✓</span></div><div class="big" id="vWon"></div><div class="sub" id="vWonS">из таблицы «Анализ купивших»</div></div>
+      <div class="card"><div class="lbl">Продажи<span class="ic">✓</span></div><div class="big" id="vWon"></div></div>
     </div>
     <div class="row4">
       <div class="card"><div class="lbl">CPL<span class="ic">$</span></div><div class="big" id="vCpl"></div><div class="sub">расход ÷ лиды · план $1,70</div></div>
@@ -290,7 +290,7 @@ function render(){
   $('vZay').textContent=nf(j[0]);
   $('vZayS').textContent=[srcOk('t')?'переписок с рекламы FB: '+nf(t.fb):'',srcOk('T')?'заявок с сайта (пиксель): '+nf(t.fbT):''].filter(Boolean).join(' · ');
   $('vLeads').textContent=nf(j[1]);$('vQ').textContent=nf(j[2]);
-  $('vNaz').textContent=nf(j[3]);$('vProv').textContent=nf(j[4]);$('vPre').textContent=nf(j[5]);$('vWon').textContent=nf(t.sales);$('vWonS').textContent=(ST.typ==='T'?'с Тильды':ST.typ==='t'?'с таргета (без Тильды)':'с таргета, включая Тильду')+' · «Анализ купивших»';
+  $('vNaz').textContent=nf(j[3]);$('vProv').textContent=nf(j[4]);$('vPre').textContent=nf(j[5]);$('vWon').textContent=nf(t.sales);
   var S=t.s;$('sLt').textContent=nf(S[0]);$('sQf').textContent=nf(S[4]);$('sQai').textContent='квалы ОП: '+nf(S[2])+' · AI: '+nf(S[3]);
   $('sSal').textContent=nf(S[7]);$('sRev').textContent=nf(S[8])+' сом';$('sRevS').textContent='≈ '+usd(S[8]/FX)+(S[7]?' · ср. чек '+nf(S[8]/S[7])+' сом':'');
   $('vQs').textContent=srcOk('T')&&srcOk('t')?'таргет: '+nf(S[4])+' · Тильда: '+nf(j[2]-S[4]):'';
