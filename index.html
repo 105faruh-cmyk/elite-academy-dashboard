@@ -172,6 +172,7 @@ svg text{font-family:inherit}
     <button role="tab" data-l="adset">Группы объявлений</button>
     <button role="tab" data-l="ad" class="on">Объявления</button>
     <button role="tab" data-l="day">По дням</button>
+    <button role="tab" data-l="cty">Страны</button>
     <button role="tab" data-l="sales">Продажи</button>
   </div>
   <div class="tools">
@@ -276,7 +277,7 @@ function mday(d){var o={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0},st=0,sT=0;(M
 function totals(){
   var t={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0,j:[0,0,0,0,0,0,0,0,0],sales:0,revK:0,revN:0};
   DAYS.forEach(function(d){if(!inR(d))return;var m=mday(d);['spend','impr','reach','clicks','fb','fbT'].forEach(function(k){t[k]+=m[k]});var j=jday(d);for(var i=0;i<9;i++)t.j[i]+=j[i];t.sales+=salesDay(d);var rv=revDay(d);t.revK+=rv[0];t.revN+=rv[1];});
-  t.s=[0,0,0,0,0,0,0,0,0];DAYS.forEach(function(d){if(!inR(d))return;var x=D.ssp&&D.ssp[d];if(!x)return;for(var i=0;i<9;i++)t.s[i]+=x[i]||0;});
+  t.s=[0,0,0,0,0,0,0,0,0,0];DAYS.forEach(function(d){if(!inR(d))return;var x=D.ssp&&D.ssp[d];if(!x)return;for(var i=0;i<10;i++)t.s[i]+=x[i]||0;});
   t.revK=ST.typ==='all'?t.s[8]:null;t.rev=t.revK==null?null:t.revK/FX;return t;
 }
 function render(){
@@ -298,6 +299,9 @@ function render(){
   $('sSal').textContent=nf(S[7]);$('sRev').textContent=nf(S[8])+' сом';$('sRevS').textContent='≈ '+usd(S[8]/FX)+(S[7]?' · ср. чек '+nf(S[8]/S[7])+' сом':'');
   $('vQs').textContent=srcOk('T')&&srcOk('t')?'таргет: '+nf(S[4])+' · Тильда: '+nf(j[2]-S[4]):'';
   var cpl=t.spend&&j[1]?t.spend/j[1]:null,cpq=t.spend&&j[2]?t.spend/j[2]:null,cps=t.spend&&t.sales?t.spend/t.sales:null;
+  // цена лида и квала таргета — как в ССП: затраты ÷ лиды/квалы с таргета
+  if(ST.typ==='all'||ST.typ==='t'){var sp9=t.s[9];cpl=S[0]?sp9/S[0]:null;cpq=S[4]?sp9/S[4]:null;}
+  if(ST.typ==='R'||ST.typ==='o'){cpl=null;cpq=null;}
   $('vCpl').textContent=usd(cpl);$('vCpq').textContent=usd(cpq);$('vCps').textContent=usd(cps);
   tone($('vCpl'),'cpl',cpl);tone($('vCpq'),'cpq',cpq);
   var sc=t.s[7];$('vAvg').textContent=sc?nf(t.s[8]/sc)+' сом':'—';$('vAvgS').textContent=sc?'≈ '+usd(t.s[8]/sc/FX):'';
@@ -341,11 +345,20 @@ function drawChart(){
 var COLS_AD=[['name','Название'],['status','Статус'],['spend','Расход'],['impr','Показы'],['reach','Охват'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['fb','Заявки FB / сайт'],['cpz','Цена заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['l2q','Лид→Квал'],['cpq','Цена квал.'],['naz','Встречи'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
 var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки FB / сайт'],['zay','Заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
 var COLS_SALES=[['date','Дата покупки'],['name','ФИО'],['src','Источник'],['pkg','Пакет'],['sum','Сумма, сом'],['cty','Страна'],['req','Дата заявки'],['cyc','Дней до покупки']];
-function zr(){return {spend:0,impr:0,reach:0,clicks:0,fb:0,zay:0,lid:0,q:0,naz:0,prov:0,pre:0,won:0,sale:0,rev:0,slt:0,sqf:0,sqop:0}}
+function zr(){return {spend:0,impr:0,reach:0,clicks:0,fb:0,zay:0,lid:0,q:0,naz:0,prov:0,pre:0,won:0,sale:0,rev:0,slt:0,sqf:0,sqop:0,lt:0,lo:0,qt:0,qo:0}}
+var COLS_CTY=[['name','Страна'],['spend','Расход'],['lid','Лиды'],['lt','Лиды таргет'],['lo','Лиды органика'],['cpl','Цена лида'],['q','Квалы'],['qt','Квалы таргет'],['qo','Квалы органика'],['cpq','Цена квала'],['l2q','Лид→Квал'],['naz','Назначено'],['prov','Проведено'],['sale','Продажи'],['rev','Выручка']];
+function ctyRows(){var C=D.cty;if(!C)return [];var F=C.fields,ix=function(k){return F.indexOf(k)};var CN={'США':'США','Китай':'Китай','Италия':'Италия','Германия':'Германия','Кипр':'Кипр','Малайзия':'Малайзия'};
+  return Object.keys(C.c).map(function(c){var o=zr();o.name=c;var a={};F.forEach(function(k){a[k]=0});
+    Object.keys(C.c[c]).forEach(function(d){if(!inR(d))return;var v=C.c[c][d];F.forEach(function(k,i){a[k]+=v[i]||0})});
+    var y=ST.typ;o.lt=a.lt;o.lo=a.lo;o.qt=a.qt;o.qo=a.qo;o.naz=a.naz;o.prov=a.prov;o.rev=a.rev/FX;
+    o.spend=y==='o'?0:a.sp;o.lid=y==='t'?a.lt:y==='o'?a.lo:a.l;o.q=y==='t'?a.qt:y==='o'?a.qo:a.q;
+    (D.buyers||[]).forEach(function(b){if(b[3]&&inR(b[3])&&buyerOk(b)&&(b[6]||'').indexOf(c)===0)o.sale++});
+    finish(o);o.cpl=o.spend&&a.lt?o.spend/a.lt:null;o.cpq=o.spend&&a.qt?o.spend/a.qt:null;return o})}
 function finish(o){o.ctr=o.impr?o.clicks/o.impr:null;o.cpc=o.clicks?o.spend/o.clicks:null;o.cpz=o.fb?o.spend/o.fb:null;o.cpl=o.lid?o.spend/o.lid:null;
   o.l2q=o.lid?o.q/o.lid:null;o.cpq=o.q?o.spend/o.q:null;o.romi=o.spend?(o.rev-o.spend)/o.spend:null;o.roas=o.spend?o.rev/o.spend:null;return o}
 function akey(n){return (n||'').replace(/^\s*"[^"]*"\s*/,'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-яё0-9]/g,'')}
 function rowsFor(level){
+  if(level==='cty')return ctyRows();
   if(level==='sales'){
     return (D.buyers||[]).filter(function(b){return b[3]&&inR(b[3])&&buyerOk(b)}).map(function(b){
       var cyc=b[4]?Math.round((new Date(b[3])-new Date(b[4]))/864e5):null;
@@ -377,10 +390,10 @@ function rowsFor(level){
 }
 function renderTable(){
   if(!D)return;var rows=rowsFor(ST.level),sales=ST.level==='sales';
-  if(ST.level!=='day'&&!sales){if(!ST.hz)rows=rows.filter(function(o){return o.spend>0||o.lid>0});}
+  if(ST.level!=='day'&&ST.level!=='cty'&&!sales){if(!ST.hz)rows=rows.filter(function(o){return o.spend>0||o.lid>0});}
   if(ST.q&&ST.level!=='day')rows=rows.filter(function(o){return (o.name+' '+(o.sub||o.src||'')).toLowerCase().indexOf(ST.q)>=0});
   var k=ST.sort;rows.sort(function(a,b){var x=a[k],y=b[k];if(x==null)x=-Infinity;if(y==null)y=-Infinity;if(typeof x==='string')return ST.asc?x.localeCompare(y):y.localeCompare(x);return ST.asc?x-y:y-x});
-  var cols=sales?COLS_SALES:ST.level==='day'?COLS_DAY:COLS_AD;
+  var cols=sales?COLS_SALES:ST.level==='day'?COLS_DAY:ST.level==='cty'?COLS_CTY:COLS_AD;
   $('th').innerHTML='<tr>'+cols.map(function(c){var key=c[0]==='name'&&ST.level==='day'?'date':c[0];return '<th data-k="'+key+'" class="'+(ST.sort===key?'sorted'+(ST.asc?' asc':''):'')+'">'+c[1]+'</th>'}).join('')+'</tr>';
   document.querySelectorAll('#th th').forEach(function(th){th.addEventListener('click',function(){var kk=th.dataset.k;if(ST.sort===kk)ST.asc=!ST.asc;else{ST.sort=kk;ST.asc=kk==='name';}renderTable()})});
   if(sales){
@@ -388,7 +401,7 @@ function renderTable(){
       if(c[0]==='date'||c[0]==='req')return '<td>'+(v?fmtLong(v):'—')+'</td>';if(c[0]==='sum')return '<td>'+(v?nf(v):'—')+'</td>';if(c[0]==='cyc')return '<td>'+(v==null?'—':nf(v))+'</td>';return '<td>'+esc(v||'—')+'</td>'}).join('')+'</tr>'}).join('')+
       '<tr class="tot"><td>Итого</td><td>'+rows.length+' продаж</td>'+'<td></td>'.repeat(cols.length-2)+'</tr>';
     return;}
-  var tot=zr();rows.forEach(function(o){Object.keys(tot).forEach(function(f){tot[f]+=o[f]||0})});tot.name='Итого';finish(tot);
+  var tot=zr();rows.forEach(function(o){Object.keys(tot).forEach(function(f){tot[f]+=o[f]||0})});tot.name='Итого';finish(tot);if(ST.level==='cty'){tot.cpl=tot.spend&&tot.lt?tot.spend/tot.lt:null;tot.cpq=tot.spend&&tot.qt?tot.spend/tot.qt:null;}
   var cell=function(c,o){var v=o[c];switch(c){
     case 'name':return '<td>'+esc(o.name)+(o.sub&&o.sub!==o.name?'<small>'+esc(o.sub)+'</small>':'')+'</td>';
     case 'status':return '<td>'+(o.status?'<span class="pill '+(/ACTIVE/.test(o.status)&&!/PAUSED/.test(o.status)?'on':'off')+'">'+(/ACTIVE/.test(o.status)&&!/PAUSED/.test(o.status)?'Активно':'На паузе')+'</span>':'')+'</td>';

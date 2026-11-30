@@ -52,6 +52,9 @@ if os.path.exists(P('tilda.json')):
         else: tidx[c[0]] = len(D['tads']); D['tads'].append(c)
     for d, rows in T['days'].items():
         D['tmeta'][d] = [[tidx[r[0]]] + r[1:] for r in rows]
+# По странам из ССП (План-Факт): countries.json = {"fields":[...], "c":{страна:{день:[...]}}}
+if os.path.exists(P('countries.json')):
+    D['cty'] = json.load(open(P('countries.json')))
 # Купившие из таблицы «Анализ купивших»: [ФИО, t/o, слово, дата покупки, дата заявки, пакет, страна]
 if os.path.exists(P('buyers.json')):
     D['buyers'] = json.load(open(P('buyers.json')))
