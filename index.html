@@ -462,7 +462,7 @@ function buildPicker(){
   $('pm').addEventListener('click',function(){PICK.m=shiftM(PICK.m,-1);drawCal()});
   $('nm').addEventListener('click',function(){PICK.m=shiftM(PICK.m,1);drawCal()});
   $('ap').addEventListener('click',function(){if(PICK.a){setRange(PICK.a,PICK.b||PICK.a);closePop()}});
-  document.addEventListener('click',function(e){if(!$('pop').hidden&&!e.target.closest('.dp'))closePop()});
+  document.addEventListener('click',function(e){if(!$('pop').hidden&&e.target.isConnected&&!e.target.closest('.dp'))closePop()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closePop()});
 }
 function closePop(){$('pop').hidden=true;$('dpb').setAttribute('aria-expanded','false')}
@@ -476,7 +476,7 @@ function drawCal(){
     var cls=(s===lo?'s ':'')+(s===hi?'e ':'')+(lo&&s>lo&&s<hi?'in ':'')+(s===TODAY?'td':'');
     h+='<button data-d="'+s+'" class="'+cls+'"'+(dis?' disabled':'')+'>'+d+'</button>';}
   $('cal').innerHTML=h;
-  $('cal').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){var s=b.dataset.d;if(!PICK.a||PICK.b){PICK.a=s;PICK.b=null}else{PICK.b=s}drawCal()})});
+  $('cal').querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(ev){ev.stopPropagation();var s=b.dataset.d;if(!PICK.a||PICK.b){PICK.a=s;PICK.b=null}else{PICK.b=s}drawCal()})});
   var a=PICK.a,b=PICK.b;$('sel').textContent=a?(b&&b!==a?fmtD(a<b?a:b)+' — '+fmtD(a<b?b:a):fmtD(a)):'Выберите дату';
 }
 })();
