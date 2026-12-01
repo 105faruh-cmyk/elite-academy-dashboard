@@ -181,7 +181,6 @@ svg text{font-family:inherit}
   <div class="crumbs" id="crumbs" hidden></div>
   <div class="tools">
     <input id="q" type="search" placeholder="Поиск по названию" aria-label="Поиск">
-    <label><input type="checkbox" id="hz"> Показывать без расхода</label>
   </div>
   <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
 </div>
@@ -255,7 +254,6 @@ function init(){
   document.querySelectorAll('#types button').forEach(function(b){b.addEventListener('click',function(){
     document.querySelectorAll('#types button').forEach(function(x){x.classList.toggle('on',x===b)});ST.typ=b.dataset.t;render();})});
   $('q').addEventListener('input',function(){ST.q=this.value.toLowerCase();renderTable()});
-  $('hz').addEventListener('change',function(){ST.hz=this.checked;renderTable()});
   $('rf').addEventListener('click',refresh);
   window.addEventListener('resize',function(){applyVis();drawChart()});
 }
