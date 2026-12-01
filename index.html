@@ -123,7 +123,7 @@ svg text{font-family:inherit}
   </div>
 
   <div class="chips" id="types" role="group" aria-label="Тип лидов">
-    <button data-t="all" class="on">Все</button><button data-t="t">Таргет</button><button data-t="T">Тильда</button><button data-t="R">Трафик</button><button data-t="o">Органика</button>
+    <button data-t="all" class="on">Все</button><button data-t="t">Таргет</button><button data-t="T">Тильда</button><button data-t="R">Трафик</button><button data-t="o">Органика</button><button id="gocty" style="margin-left:12px">🌍 Страны</button>
   </div>
   <div class="grid">
     <div class="card funnel">
@@ -251,8 +251,8 @@ function init(){
   buildPicker();
   document.querySelectorAll('#tabs button').forEach(function(b){b.addEventListener('click',function(){
     document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});var nl=b.dataset.l;if(nl==='camp'){ST.fc=null;ST.fa=null}else if(nl==='adset'){ST.fa=null}setLevel(nl);return;ST.sort=ST.level==='day'||ST.level==='sales'?'date':'spend';ST.asc=false;renderTable();})});
-  document.querySelectorAll('#types button').forEach(function(b){b.addEventListener('click',function(){
-    document.querySelectorAll('#types button').forEach(function(x){x.classList.toggle('on',x===b)});ST.typ=b.dataset.t;render();})});
+  document.querySelectorAll('#types button[data-t]').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('#types button[data-t]').forEach(function(x){x.classList.toggle('on',x===b)});ST.typ=b.dataset.t;render();})});
   $('q').addEventListener('input',function(){ST.q=this.value.toLowerCase();renderTable()});
   $('rf').addEventListener('click',refresh);
   window.addEventListener('resize',function(){applyVis();drawChart()});
@@ -260,6 +260,7 @@ function init(){
 function setRange(a,b){if(a>b){var t=a;a=b;b=t}ST.from=a;ST.to=b;
   $('dpl').textContent=a===b?fmtLong(a):fmtD(a)+' — '+fmtLong(b);render();}
 function inR(d){return d>=ST.from&&d<=ST.to}
+$('gocty').addEventListener('click',function(){setLevel('cty');$('tabs').scrollIntoView({behavior:'smooth',block:'start'})});
 function setLevel(l){ST.level=l;document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.l===l)});ST.sort=l==='day'||l==='sales'?'date':'spend';ST.asc=false;renderTable()}
 var NURK=/nurken|нуркен/i;
 function cln(s){return (s||'').replace(/^\s*"[^"]*"\s*/,'')}
