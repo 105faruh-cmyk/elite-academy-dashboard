@@ -73,6 +73,7 @@ td{padding:13px 12px;border-bottom:1px solid #f0f2f7;text-align:right;white-spac
 td:first-child{max-width:320px;white-space:normal;color:var(--blue);font-weight:500;min-width:220px}
 td small{display:block;color:var(--mut);font-weight:400;font-size:11px;margin-top:2px}
 tr.tot td{font-weight:800;background:#f8faff;border-top:2px solid var(--line)}
+.crumbs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 10px;font-size:14px}.crumbs a{color:var(--blue);cursor:pointer;font-weight:600;text-decoration:none}.crumbs .sep{color:var(--mut)}.crumbs b{font-weight:700}a.drill{color:var(--blue);cursor:pointer;font-weight:600;text-decoration:none}a.drill:hover{text-decoration:underline}
 .pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600}
 .pill.on{background:var(--okb);color:var(--ok)}.pill.off{background:#f1f5f9;color:var(--mut)}
 .g{background:var(--okb)!important;color:#166534}.y{background:var(--midb)!important;color:#854d0e}.rd{background:var(--badb)!important;color:#991b1b}
@@ -177,6 +178,7 @@ svg text{font-family:inherit}
     <button role="tab" data-l="cty">Страны</button>
     <button role="tab" data-l="sales">Продажи</button>
   </div>
+  <div class="crumbs" id="crumbs" hidden></div>
   <div class="tools">
     <input id="q" type="search" placeholder="Поиск по названию" aria-label="Поиск">
     <label><input type="checkbox" id="hz"> Показывать без расхода</label>
@@ -245,10 +247,11 @@ function prep(){
 }
 function init(){
   prep();
-  setRange(TODAY.slice(0,8)+'01',TODAY);
+  var st=TODAY.slice(0,8)+'01';if(+TODAY.slice(8)<=3){var pm=new Date(Date.UTC(+TODAY.slice(0,4),+TODAY.slice(5,7)-2,1));st=iso(pm)}if(st<DAYS[0])st=DAYS[0];
+  setRange(st,TODAY);
   buildPicker();
   document.querySelectorAll('#tabs button').forEach(function(b){b.addEventListener('click',function(){
-    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});ST.level=b.dataset.l;ST.sort=ST.level==='day'||ST.level==='sales'?'date':'spend';ST.asc=false;renderTable();})});
+    document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});var nl=b.dataset.l;if(nl==='camp'){ST.fc=null;ST.fa=null}else if(nl==='adset'){ST.fa=null}setLevel(nl);return;ST.sort=ST.level==='day'||ST.level==='sales'?'date':'spend';ST.asc=false;renderTable();})});
   document.querySelectorAll('#types button').forEach(function(b){b.addEventListener('click',function(){
     document.querySelectorAll('#types button').forEach(function(x){x.classList.toggle('on',x===b)});ST.typ=b.dataset.t;render();})});
   $('q').addEventListener('input',function(){ST.q=this.value.toLowerCase();renderTable()});
@@ -259,6 +262,10 @@ function init(){
 function setRange(a,b){if(a>b){var t=a;a=b;b=t}ST.from=a;ST.to=b;
   $('dpl').textContent=a===b?fmtLong(a):fmtD(a)+' — '+fmtLong(b);render();}
 function inR(d){return d>=ST.from&&d<=ST.to}
+function setLevel(l){ST.level=l;document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.l===l)});ST.sort=l==='day'||l==='sales'?'date':'spend';ST.asc=false;renderTable()}
+var NURK=/nurken|нуркен/i;
+function cln(s){return (s||'').replace(/^\s*"[^"]*"\s*/,'')}
+function passA(a,level){if(NURK.test(a[1]+' '+a[2]+' '+a[3]))return false;if(['camp','adset','ad'].indexOf(level)<0)return true;if(ST.fc&&level!=='camp'&&cln(a[2])!==ST.fc)return false;if(ST.fa&&level==='ad'&&cln(a[3])!==ST.fa)return false;return true}
 
 /* ---------- aggregation ---------- */
 function srcOk(s){return ST.typ==='all'||ST.typ===s}
@@ -365,14 +372,15 @@ var COLS_AD=[['name','Название'],['status','Статус'],['spend','Р�
 var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки FB / сайт'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
 var COLS_SALES=[['date','Дата покупки'],['src','Источник'],['pkg','Пакет'],['sum','Сумма, сом'],['cty','Страна'],['req','Дата заявки'],['cyc','Дней до покупки']];
 function zr(){return {spend:0,impr:0,reach:0,clicks:0,fb:0,zay:0,lid:0,q:0,naz:0,prov:0,pre:0,won:0,sale:0,rev:0,slt:0,sqf:0,sqop:0,lt:0,lo:0,qt:0,qo:0}}
-var COLS_CTY=[['name','Страна'],['spend','Расход'],['lid','Лиды'],['lt','Лиды таргет'],['lo','Лиды органика'],['cpl','Цена лида'],['q','Квалы'],['qt','Квалы таргет'],['qo','Квалы органика'],['cpq','Цена квала'],['l2q','Лид→Квал'],['naz','Назначено'],['prov','Проведено'],['sale','Продажи'],['rev','Выручка']];
+var COLS_CTY=[['name','Страна'],['spend','Расход'],['lid','Лиды'],['lt','Лиды таргет'],['lo','Лиды органика'],['cpl','Цена лида'],['q','Квалы'],['qt','Квалы таргет'],['qo','Квалы органика'],['cpq','Цена квала'],['l2q','Лид→Квал'],['naz','Назначено'],['q2n','Квал→Назн.'],['prov','Проведено'],['n2p','Доходимость'],['sale','Продажи'],['p2s','Проведено→Продажа'],['rev','Выручка'],['cac','CAC'],['romi','ROMI']];
 function ctyRows(){var C=D.cty;if(!C)return [];var F=C.fields,ix=function(k){return F.indexOf(k)};var CN={'США':'США','Китай':'Китай','Италия':'Италия','Германия':'Германия','Кипр':'Кипр','Малайзия':'Малайзия'};
   return Object.keys(C.c).map(function(c){var o=zr();o.name=c;var a={};F.forEach(function(k){a[k]=0});
     Object.keys(C.c[c]).forEach(function(d){if(!inR(d))return;var v=C.c[c][d];F.forEach(function(k,i){a[k]+=v[i]||0})});
     var y=ST.typ;o.lt=a.lt;o.lo=a.lo;o.qt=a.qt;o.qo=a.qo;o.naz=a.naz;o.prov=a.prov;o.rev=a.rev/FX;
     o.spend=y==='o'?0:a.sp;o.lid=y==='t'?a.lt:y==='o'?a.lo:a.l;o.q=y==='t'?a.qt:y==='o'?a.qo:a.q;
     (D.buyers||[]).forEach(function(b){if(b[3]&&inR(b[3])&&buyerOk(b)&&(b[6]||'').indexOf(c)===0)o.sale++});
-    finish(o);o.cpl=o.spend&&a.lt?o.spend/a.lt:null;o.cpq=o.spend&&a.qt?o.spend/a.qt:null;return o})}
+    finish(o);o.cpl=o.spend&&a.lt?o.spend/a.lt:null;o.cpq=o.spend&&a.qt?o.spend/a.qt:null;ctyx(o);return o})}
+function ctyx(o){o.q2n=o.q?o.naz/o.q:null;o.n2p=o.naz?o.prov/o.naz:null;o.p2s=o.prov?o.sale/o.prov:null;o.cac=o.sale&&o.spend?o.spend/o.sale:null;return o}
 function finish(o){o.ctr=o.impr?o.clicks/o.impr:null;o.cpc=o.clicks?o.spend/o.clicks:null;o.cpz=o.fb?o.spend/o.fb:null;o.cpl=o.lid?o.spend/o.lid:null;
   o.l2q=o.lid?o.q/o.lid:null;o.cpq=o.q?o.spend/o.q:null;o.romi=o.spend?(o.rev-o.spend)/o.spend:null;o.roas=o.spend?o.rev/o.spend:null;return o}
 function akey(n){return (n||'').replace(/^\s*"[^"]*"\s*/,'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-яё0-9]/g,'')}
@@ -392,17 +400,17 @@ function rowsFor(level){
   var cl=function(s){return (s||'').replace(/^\s*"[^"]*"\s*/,'')};
   var mk=function(a){var nm=level==='ad'?a[1]:level==='adset'?cl(a[3]):cl(a[2]);
     var sub=a[5]==='T'?'Тильда · сайт':a[5]==='R'?'Трафик · '+cl(a[2]):level==='ad'||level==='adset'?cl(a[2]):'';
-    return Object.assign(zr(),{name:nm,sub:sub,status:'',act:false,src:a[5]})};
+    return Object.assign(zr(),{name:nm,sub:sub,status:'',act:false,src:a[5],camp:cl(a[2]),set:cl(a[3])})};
   DAYS.forEach(function(d){if(!inR(d))return;
-    (META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!srcOk(a[5]))return;var k=keyOf(a);var o=map[k]||(map[k]=mk(a));o.spend+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];o.fb+=r[5];if(r[1]>0&&/ACTIVE/.test(a[4]))o.act=true;if(level==='ad')o.status=a[4];});
+    (META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!srcOk(a[5])||!passA(a,level))return;var k=keyOf(a);var o=map[k]||(map[k]=mk(a));o.spend+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];o.fb+=r[5];if(r[1]>0&&/ACTIVE/.test(a[4]))o.act=true;if(level==='ad')o.status=a[4];});
     if(!srcOk('t'))return;
     var SK=D.skv&&D.skv[d];var SKQ=SK?SK.reduce(function(t,x){return t+(x[3]||0)},0):0; // если в сквозной квалы не заполнены — квалы из amo
-    (D.aj[d]||[]).forEach(function(r){var o;if(r[0]===-2){o=map.__tpl||(map.__tpl=Object.assign(zr(),{name:'Шаблон «Можно узнать подробнее?»',sub:'таргет без кодового слова — РК не определить',status:''}));}
-      else if(r[0]>=0){var a=ADS[r[0]],k=keyOf(a);o=map[k]||(map[k]=mk(a));}else return;
+    (D.aj[d]||[]).forEach(function(r){var o;if(r[0]===-2){if(ST.fc||ST.fa)return;o=map.__tpl||(map.__tpl=Object.assign(zr(),{name:'Шаблон «Можно узнать подробнее?»',sub:'таргет без кодового слова — РК не определить',status:''}));}
+      else if(r[0]>=0){var a=ADS[r[0]];if(!passA(a,level))return;var k=keyOf(a);o=map[k]||(map[k]=mk(a));}else return;
       if(!SK)o.lid+=r[1];if(!SK||!SKQ)o.q+=r[2];o.naz+=r[3];});
     // лиды и квалы по объявлениям — из «Сквозной аналитики» (как в таблице)
     if(SK){var by={};(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(r[1]>0&&a[5]==='t'){var nk=akey(a[1]);(by[nk]=by[nk]||[]).push(a)}});
-      SK.forEach(function(s){var lst=by[s[0]]||by[s[0].replace(/дубль$/,'')];if(!lst||!lst.length){var o=map['sk|'+s[0]]||(map['sk|'+s[0]]=Object.assign(zr(),{name:s[0]==='безактивногообъявления'?'Без активного объявления':s[0],sub:s[0]==='безактивногообъявления'?'кодовое слово старых РК или постов':'из сквозной, нет в Meta',status:''}));o.lid+=s[2];if(SKQ)o.q+=s[3];return}
+      SK.forEach(function(s){var lst=by[s[0]]||by[s[0].replace(/дубль$/,'')];lst=(lst||[]).filter(function(a){return passA(a,level)});if(!lst.length){return;var o=map['sk|'+s[0]]||(map['sk|'+s[0]]=Object.assign(zr(),{name:s[0]==='безактивногообъявления'?'Без активного объявления':s[0],sub:s[0]==='безактивногообъявления'?'кодовое слово старых РК или постов':'из сквозной, нет в Meta',status:''}));o.lid+=s[2];if(SKQ)o.q+=s[3];return}
         var w=1/lst.length;lst.forEach(function(a){var k=keyOf(a),o=map[k]||(map[k]=mk(a));o.lid+=s[2]*w;if(SKQ)o.q+=s[3]*w;});});}
   });
   // продажи по объявлениям — из «Анализа купивших» по кодовому слову
@@ -410,12 +418,12 @@ function rowsFor(level){
   (D.buyers||[]).forEach(function(b){if(!b[3]||!inR(b[3])||!buyerOk(b)||b[1]!=='t')return;
     var w=(b[2]||'').replace(/\s+/g,'').toLowerCase(),tl=b[2]==='Тильда';
     var names=CW[w]||[],cand=[];
-    if(!tl&&names.length){ADS.forEach(function(a,i){if(a[5]==='t'&&names.indexOf(akey(a[1]))>=0)cand.push(i)});
+    if(!tl&&names.length){ADS.forEach(function(a,i){if(a[5]==='t'&&names.indexOf(akey(a[1]))>=0&&passA(a,level))cand.push(i)});
       var act=function(d){return cand.filter(function(i){return (META[d]||[]).some(function(r){return r[0]===i&&r[1]>0})})};
       var c2=b[4]?act(b[4]):[];if(!c2.length){var s={};DAYS.forEach(function(d){if(inR(d))act(d).forEach(function(i){s[i]=1})});c2=Object.keys(s).map(Number)}
       if(c2.length)cand=c2;}
     if(cand.length){var wt=1/cand.length;cand.forEach(function(i){var a=ADS[i],k=keyOf(a),o=map[k]||(map[k]=mk(a));o.sale+=wt})}
-    else{var kk=tl?'__tsale':'__nosale';var o=map[kk]||(map[kk]=Object.assign(zr(),{name:tl?'Тильда — продажи':'Продажи без кодового слова',sub:tl?'кампанию по таблице не определить':'слово в таблице: страна или пусто',status:''}));o.sale++;}
+    else{return;var kk=tl?'__tsale':'__nosale';var o=map[kk]||(map[kk]=Object.assign(zr(),{name:tl?'Тильда — продажи':'Продажи без кодового слова',sub:tl?'кампанию по таблице не определить':'слово в таблице: страна или пусто',status:''}));o.sale++;}
   });
   return Object.keys(map).map(function(k){var o=map[k];if(level!=='ad'&&k.indexOf('__')!==0)o.status=o.act?'ACTIVE':'PAUSED';return finish(o)});
 }
@@ -435,20 +443,26 @@ function renderTable(){
     $('tb').innerHTML=rows.map(function(o){return '<tr>'+cols.map(function(c){var v=o[c[0]];
       if(c[0]==='date'||c[0]==='req')return '<td>'+(v?fmtLong(v):'—')+'</td>';if(c[0]==='sum')return '<td>'+(v?nf(v):'—')+'</td>';if(c[0]==='cyc')return '<td>'+(v==null?'—':nf(v))+'</td>';return '<td>'+esc(v||'—')+'</td>'}).join('')+'</tr>'}).join('')+
       '<tr class="tot"><td>Итого: '+rows.length+' продаж</td>'+'<td></td>'.repeat(cols.length-1)+'</tr>';
-    return;}
-  var tot=zr();rows.forEach(function(o){Object.keys(tot).forEach(function(f){tot[f]+=o[f]||0})});tot.name='Итого';finish(tot);if(ST.level==='cty'){tot.cpl=tot.spend&&tot.lt?tot.spend/tot.lt:null;tot.cpq=tot.spend&&tot.qt?tot.spend/tot.qt:null;}
+    crumbs();return;}
+  var tot=zr();rows.forEach(function(o){Object.keys(tot).forEach(function(f){tot[f]+=o[f]||0})});tot.name='Итого';finish(tot);if(ST.level==='cty'){tot.cpl=tot.spend&&tot.lt?tot.spend/tot.lt:null;tot.cpq=tot.spend&&tot.qt?tot.spend/tot.qt:null;ctyx(tot);}
   var cell=function(c,o){var v=o[c];switch(c){
-    case 'name':return '<td>'+esc(o.name)+(o.sub&&o.sub!==o.name?'<small>'+esc(o.sub)+'</small>':'')+'</td>';
+    case 'name':var dr=(ST.level==='camp'||ST.level==='adset')&&o.camp!=null;return '<td>'+(dr?'<a class="drill" data-c="'+esc(o.camp)+'" data-s="'+esc(o.set)+'">'+esc(o.name)+'</a>':esc(o.name))+(o.sub&&o.sub!==o.name?'<small>'+esc(o.sub)+'</small>':'')+'</td>';
     case 'status':return '<td>'+(o.status?'<span class="pill '+(/ACTIVE/.test(o.status)&&!/PAUSED/.test(o.status)?'on':'off')+'">'+(/ACTIVE/.test(o.status)&&!/PAUSED/.test(o.status)?'Активно':'На паузе')+'</span>':'')+'</td>';
     case 'spend':case 'cpc':case 'rev':case 'cpz':return '<td>'+usd(v)+'</td>';
     case 'cpl':case 'cpq':return '<td class="'+toneCls(c,v)+'">'+usd(v)+'</td>';
-    case 'ctr':case 'l2q':case 'roas':return '<td>'+pct(v)+'</td>';
+    case 'ctr':case 'l2q':case 'roas':case 'q2n':case 'n2p':case 'p2s':return '<td>'+pct(v)+'</td>';
+    case 'cac':return '<td>'+usd(v)+'</td>';
     case 'romi':return '<td class="'+(v==null?'':v>=0?'pos':'neg')+'">'+(v==null?'—':(v>0?'+':'')+nf(v*100)+'%')+'</td>';
     case 'lid':case 'q':case 'naz':case 'sale':return '<td>'+(v?nf(v,v%1?1:0):'—')+'</td>';
     default:return '<td>'+nf(v)+'</td>';}};
   $('tb').innerHTML=rows.map(function(o){return '<tr>'+cols.map(function(c){return cell(c[0],o)}).join('')+'</tr>'}).join('')+
     '<tr class="tot">'+cols.map(function(c){return c[0]==='status'?'<td></td>':cell(c[0],tot)}).join('')+'</tr>';
+  document.querySelectorAll('#tb a.drill').forEach(function(x){x.addEventListener('click',function(){if(ST.level==='camp'){ST.fc=x.dataset.c;ST.fa=null;setLevel('adset')}else{ST.fc=x.dataset.c;ST.fa=x.dataset.s;setLevel('ad')}})});
+  crumbs();
 }
+function crumbs(){var el=$('crumbs');var lv=['camp','adset','ad'].indexOf(ST.level)>=0;if(!lv||(!ST.fc&&!ST.fa)){el.hidden=true;el.innerHTML='';return}
+  var h='<a data-go="all">Все кампании</a>';if(ST.fc)h+='<span class="sep">›</span>'+(ST.fa||ST.level==='ad'?'<a data-go="c">'+esc(ST.fc)+'</a>':'<b>'+esc(ST.fc)+'</b>');if(ST.fa)h+='<span class="sep">›</span><b>'+esc(ST.fa)+'</b>';
+  el.innerHTML=h;el.hidden=false;el.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){if(a.dataset.go==='all'){ST.fc=null;ST.fa=null;setLevel('camp')}else{ST.fa=null;setLevel('adset')}})})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
 /* ---------- date picker ---------- */
