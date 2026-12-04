@@ -58,6 +58,9 @@ D['cw'] = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
 if os.path.exists(P('countries.json')):
     D['cty'] = json.load(open(P('countries.json')))
 # Купившие из таблицы «Анализ купивших»: [ФИО, t/o, слово, дата покупки, дата заявки, пакет, страна]
+# каналы: chn.json = {"d":{"YYYY-MM-DD":{"I"|"W"|"F"|"X":[лиды т, лиды о, лиды ?, квалы т, квалы о, квалы ?, заявки]}}, "s":{"YYYY-MM-DD":{канал:[продажи т, продажи о]}}}
+if os.path.exists(P('chn.json')):
+    D['chn'] = json.load(open(P('chn.json')))
 if os.path.exists(P('buyers.json')):
     D['buyers'] = [[''] + b[1:] for b in json.load(open(P('buyers.json')))]  # ФИО на дашборд не выкладываем
 
