@@ -336,7 +336,7 @@ function render(){
   
   
   $('vLeads').textContent=nf(j[1]);$('vQ').textContent=nf(j[2]);
-  $('vNaz').textContent=nf(j[3]);$('vProv').textContent=nf(j[4]);$('vPre').textContent=nf(j[5]);$('vWon').textContent=nf(t.sales);
+  var sn=null;if(ST.typ==='all'){Object.keys(D.ssp||{}).forEach(function(d){if(!inR(d))return;var x=D.ssp[d];if(x&&x[6]){sn=(sn||0)+x[6]}})}$('vNaz').textContent=nf(sn!=null?sn:j[3]);$('vProv').textContent=nf(j[4]);$('vPre').textContent=nf(j[5]);$('vWon').textContent=nf(t.sales);
   var S=t.s;$('sLt').textContent=nf(S[0]);$('sQf').textContent=nf(S[4]);$('sQai').textContent='квалы ОП: '+nf(S[2])+' · AI: '+nf(S[3]);
   $('sSal').textContent=nf(S[7]);$('sRev').textContent=nf(S[8])+' сом';$('sRevS').textContent='≈ '+usd(S[8]/FX)+(S[7]?' · ср. чек '+nf(S[8]/S[7])+' сом':'');
   $('vQs').textContent=ST.typ==='all'?'ОП: '+nf(S[2])+' · AI: '+nf(S[3]):'';
@@ -368,7 +368,7 @@ function planFor(k){var P=D.plan||{};if(!ST.from||!ST.to)return null;var tot=0,h
   for(var d=new Date(a);d<=b;d.setUTCDate(d.getUTCDate()+1)){var m=d.toISOString().slice(0,7),pl=P[m];if(!pl||pl[k]==null)continue;has=true;var dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate();tot+=pl[k]/dim}
   return has?tot:null}
 function planLines(){var y=ST.typ;
-  var map={vLeads:y==='t'?'lt':y==='o'?'lo':y==='all'?'l':null,vQ:y==='t'?'qt':y==='o'?'qo':y==='all'?'q':null,vNaz:y==='all'?'naz':null,vWon:y==='all'?'sale':null,sSal:y==='all'?'sale':null,sLt:'lt',sQf:'qt',vSpend:(y==='all'||y==='t')?'sp':null};
+  var map={vLeads:y==='t'?'lt':y==='o'?'lo':y==='all'?'l':null,vQ:y==='t'?'qt':y==='o'?'qo':y==='all'?'q':null,vNaz:y==='all'?'naz':null,vProv:y==='all'?'prov':null,vWon:y==='all'?'sale':null,sSal:y==='all'?'sale':null,sLt:'lt',sQf:'qt',vSpend:(y==='all'||y==='t')?'sp':null};
   Object.keys(map).forEach(function(id){var el=$(id);if(!el)return;var card=el.closest('.card');if(!card)return;var pd=card.querySelector('.plan');var k=map[id],pl=k?planFor(k):null;
     if(pl==null){if(pd)pd.remove();el.classList.remove('pfbig');return}
     if(!pd){pd=document.createElement('div');pd.className='sub plan';card.appendChild(pd)}
