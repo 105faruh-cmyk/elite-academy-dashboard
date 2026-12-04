@@ -363,6 +363,7 @@ function renderOrgSrc(){var box=$('orgSrc');if(!box)return;if(ST.typ!=='o'){box.
   box.innerHTML=Object.keys(c).filter(function(k){return c[k]>0||k==='Прямой запрос'}).map(function(k){return '<div class="card"><div class="lbl">Продажи · '+k+'<span class="ic">'+ic[k]+'</span></div><div class="big">'+nf(c[k])+'</div><div class="sub">'+(tot?nf(c[k]/tot*100)+'% от продаж органики':'')+'</div></div>'}).join('');
   box.hidden=false;var n=box.children.length;box.style.gridTemplateColumns=window.innerWidth>640?'repeat('+Math.min(n,4)+',1fr)':''}
 
+function fullMonth(){if(!ST.from||!ST.to||ST.from.slice(0,7)!==ST.to.slice(0,7)||ST.from.slice(8)!=='01')return null;var m=ST.from.slice(0,7),dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),mN=m+'-'+String(dim).padStart(2,'0'),last=TODAY||ST.to;return (ST.to===mN||ST.to>=(last<mN?last:mN))?m:null}
 function planFor(k){var P=D.plan||{};if(!ST.from||!ST.to)return null;var tot=0,has=false,last=TODAY||ST.to;
   Object.keys(P).forEach(function(m){var pl=P[m];if(!pl||pl[k]==null)return;var dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),m1=m+'-01',mN=m+'-'+String(dim).padStart(2,'0');
     var a=ST.from>m1?ST.from:m1,b=ST.to<mN?ST.to:mN;if(a>b)return;has=true;
@@ -375,7 +376,7 @@ function planLines(){var y=ST.typ;
   Object.keys(map).forEach(function(id){var el=$(id);if(!el)return;var card=el.closest('.card');if(!card)return;var pd=card.querySelector('.plan');var k=map[id],pl=k?planFor(k):null;
     if(pl==null){if(pd)pd.remove();el.classList.remove('pfbig');return}
     if(!pd){pd=document.createElement('div');pd.className='sub plan';card.appendChild(pd)}
-    var f=parseFloat((el.textContent||'').replace(/[^\d,.-]/g,'').replace(/\s/g,'').replace(',','.'))||0;var pc=pl?f/pl*100:0;
+    var f=parseFloat((el.textContent||'').replace(/[^\d,.-]/g,'').replace(/\s/g,'').replace(',','.'))||0;var fm=fullMonth();if(fm&&D.pfact&&D.pfact[fm]&&D.pfact[fm][k]!=null&&ST.typ==='all')f=D.pfact[fm][k];var pc=pl?f/pl*100:0;
     var money=k==='sp',good=money?pc<=105:pc>=95,col=good?'#16a34a':'#dc2626',cur=money?'$':'';el.innerHTML='<span class="pfp">'+cur+nf(pl)+'</span> / '+cur+nf(f,money?2:0);el.classList.add('pfbig');pd.innerHTML=(money?'бюджет израсходован на ':'план выполнен на ')+'<b style="color:'+col+'">'+nf(pc)+'%</b><div class="plbar"><i style="width:'+Math.min(100,pc)+'%;background:'+col+'"></i></div>'})}
 function applyVis(){ // у органики — только то, что к ней относится
   var org=ST.typ==='o';
