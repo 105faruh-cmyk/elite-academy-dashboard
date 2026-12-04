@@ -92,7 +92,7 @@ svg text{font-family:inherit}
 @media (max-width:640px){.wrap{padding:18px 12px 40px}h1{font-size:30px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.funnel,.spend{grid-column:1 / -1}.row2{grid-template-columns:repeat(2,1fr);gap:10px}.row3{grid-template-columns:1fr;gap:10px}.row4,.row5{grid-template-columns:repeat(2,1fr);gap:10px}.grid .k6{grid-column:span 1}.big{font-size:24px;margin-top:14px}.sr .big{font-size:22px}.pop{position:fixed;left:12px;right:12px;top:80px;width:auto}.tools input{min-width:0;width:100%}.card{padding:14px}}
 [hidden]{display:none!important}
 .logo{display:block;height:64px;width:auto;margin:0 0 8px}@media (max-width:640px){.logo{height:46px}}
-.chnv{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.chnv .card h3{margin:0 0 12px;font-size:18px}.chnv .mini{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.chnv .mini .big{font-size:30px;margin-top:6px}.chnv .sub b{color:var(--ink,#0f172a)}@media (max-width:900px){.chnv{grid-template-columns:1fr}}</style>
+.chnv{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:22px}.chnv .card h3{margin:0 0 12px;font-size:18px}.chnv .mini{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.chnv .mini .big{font-size:30px;margin-top:6px}.chnv .sub b{color:var(--ink,#0f172a)}@media (max-width:900px){.chnv{grid-template-columns:1fr}}.pfm{display:flex;gap:8px;margin:0 0 14px}.pfm button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;cursor:pointer;font-weight:600;color:var(--mut)}.pfm button.on{border-color:var(--blue);background:var(--blue);color:#fff}.pfg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.pfg .big{font-size:30px;margin-top:8px}.pfg .bar{margin-top:12px}.pfg .ok i{background:#16a34a}.pfg .lag i{background:#dc2626}@media (max-width:900px){.pfg{grid-template-columns:repeat(2,1fr)}}</style>
 </head>
 <body>
 <div id="login"><form id="lf" autocomplete="on">
@@ -123,9 +123,10 @@ svg text{font-family:inherit}
   </div>
 
   <div class="chips" id="types" role="group" aria-label="Тип лидов">
-    <button data-t="all" class="on">Все</button><button data-t="t">Таргет</button><button data-t="T">Тильда</button><button data-t="R">Трафик</button><button data-t="o">Органика</button><button id="gocty" style="margin-left:12px">🌍 Страны</button><button id="gochn">📲 Каналы</button>
+    <button data-t="all" class="on">Все</button><button data-t="t">Таргет</button><button data-t="T">Тильда</button><button data-t="R">Трафик</button><button data-t="o">Органика</button><button id="gocty" style="margin-left:12px">🌍 Страны</button><button id="gochn">📲 Каналы</button><button id="gopf">🎯 План / факт</button>
   </div>
   <div id="chnView" class="chnv" hidden></div>
+  <div id="pfView" hidden></div>
   <div class="grid">
     <div class="card funnel">
       <div class="lbl">Воронка</div>
@@ -255,7 +256,7 @@ function init(){
   document.querySelectorAll('#tabs button').forEach(function(b){b.addEventListener('click',function(){
     document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});var nl=b.dataset.l;if(nl==='camp'){ST.fc=null;ST.fa=null}else if(nl==='adset'){ST.fa=null}setLevel(nl);return;ST.sort=ST.level==='day'||ST.level==='sales'?'date':'spend';ST.asc=false;renderTable();})});
   document.querySelectorAll('#types button[data-t]').forEach(function(b){b.addEventListener('click',function(){
-    document.querySelectorAll('#types button[data-t]').forEach(function(x){x.classList.toggle('on',x===b)});ST.typ=b.dataset.t;if(ST.chnv){ST.chnv=false;showChn()}render();})});
+    document.querySelectorAll('#types button[data-t]').forEach(function(x){x.classList.toggle('on',x===b)});ST.typ=b.dataset.t;if(ST.chnv||ST.pfv){ST.chnv=false;ST.pfv=false;showChn()}render();})});
   $('q').addEventListener('input',function(){ST.q=this.value.toLowerCase();renderTable()});
   $('rf').addEventListener('click',refresh);
   window.addEventListener('resize',function(){applyVis();drawChart()});
@@ -264,8 +265,24 @@ function setRange(a,b){if(a>b){var t=a;a=b;b=t}ST.from=a;ST.to=b;
   $('dpl').textContent=a===b?fmtLong(a):fmtD(a)+' — '+fmtLong(b);render();}
 function inR(d){return d>=ST.from&&d<=ST.to}
 $('gocty').addEventListener('click',function(){setLevel('cty');$('tabs').scrollIntoView({behavior:'smooth',block:'start'})});
-$('gochn').addEventListener('click',function(){ST.chnv=!ST.chnv;showChn()});
-function showChn(){var on=!!ST.chnv;$('gochn').classList.toggle('on',on);$('chnView').hidden=!on;document.querySelector('.grid').hidden=on;if(on){renderChnView();setLevel('chn')}}
+$('gochn').addEventListener('click',function(){ST.chnv=!ST.chnv;ST.pfv=false;showChn()});
+$('gopf').addEventListener('click',function(){ST.pfv=!ST.pfv;ST.chnv=false;showChn()});
+function showChn(){var on=!!ST.chnv,pf=!!ST.pfv;$('gochn').classList.toggle('on',on);$('gopf').classList.toggle('on',pf);$('chnView').hidden=!on;$('pfView').hidden=!pf;document.querySelector('.grid').hidden=on||pf;if(on){renderChnView();setLevel('chn')}if(pf)renderPF()}
+var PF_M=null;
+function renderPF(){var box=$('pfView');if(!box||!ST.pfv)return;var P=D.plan||{};var ms=Object.keys(P).sort();if(!ms.length){box.innerHTML='<div class="card">Нет плана</div>';return}
+  if(!PF_M||!P[PF_M])PF_M=ms[ms.length-1];var m=PF_M,pl=P[m];
+  var f={lt:0,lo:0,l:0,qt:0,qo:0,qai:0,q:0,naz:0,sale:0,rev:0,sp:0};
+  Object.keys(D.ssp||{}).forEach(function(d){if(d.slice(0,7)!==m)return;var x=D.ssp[d]||[];f.lt+=x[0]||0;f.lo+=x[1]||0;f.qai+=x[3]||0;f.qt+=x[4]||0;f.qo+=x[5]||0;f.naz+=x[6]||0;f.sp+=x[9]||0});
+  f.l=f.lt+f.lo;f.q=f.qt+f.qo;
+  (D.buyers||[]).forEach(function(b){if(b[3]&&b[3].slice(0,7)===m){f.sale++;f.rev+=b[7]||0}});
+  var y=+m.slice(0,4),mo=+m.slice(5,7),dim=new Date(y,mo,0).getDate(),now=new Date(Date.now()+6*3600e3),cur=now.getUTCFullYear()===y&&now.getUTCMonth()+1===mo,day=cur?now.getUTCDate():dim,share=day/dim;
+  var MN=['','Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  var rows=[['Лиды (все)','l'],['Лиды таргет','lt'],['Лиды органика','lo'],['Квалы (все)','q'],['Квалы таргет','qt'],['Квалы органика','qo'],['Назначено встреч','naz'],['Продажи','sale'],['Выручка, сом','rev'],['Бюджет, $','sp']];
+  var cards=rows.filter(function(r){return pl[r[1]]}).map(function(r){var P0=pl[r[1]],F0=f[r[1]],pc=P0?F0/P0:0,need=P0*share,good=r[1]==='sp'?F0<=need*1.05:F0>=need*0.95;
+    var fmt=function(v){return r[1]==='sp'?'$'+nf(v):nf(v)};
+    return '<div class="card"><div class="lbl">'+r[0]+'</div><div class="big">'+fmt(F0)+'</div><div class="sub">план '+fmt(P0)+' · <b>'+nf(pc*100)+'%</b>'+(cur?'<br>к сегодня надо '+fmt(need)+(r[1]==='sp'?'':' · '+(good?'✅ в темпе':'⚠️ отстаём на '+fmt(Math.max(0,need-F0)))):'')+'</div><div class="bar '+(good?'ok':'lag')+'"><i style="width:'+Math.min(100,pc*100)+'%"></i></div></div>'}).join('');
+  box.innerHTML='<div class="pfm">'+ms.map(function(x){return '<button data-m="'+x+'" class="'+(x===m?'on':'')+'">'+MN[+x.slice(5,7)]+' '+x.slice(0,4)+'</button>'}).join('')+(cur?'<span class="sub" style="align-self:center;margin-left:8px">прошло '+day+' из '+dim+' дней ('+nf(share*100)+'%)</span>':'')+'</div><div class="pfg">'+cards+'</div>';
+  box.querySelectorAll('.pfm button').forEach(function(b){b.addEventListener('click',function(){PF_M=b.dataset.m;renderPF()})})}
 function renderChnView(){var box=$('chnView');if(!box||!ST.chnv)return;var y=ST.typ;ST.typ='all';var R=chnRows();ST.typ=y;
   var TL=R.reduce(function(a,o){return a+o.lid},0),TQ=R.reduce(function(a,o){return a+o.q},0),TS=R.reduce(function(a,o){return a+o.sale},0);
   var p=function(a,b){return b?nf(a/b*100)+'%':'—'};
@@ -306,7 +323,7 @@ function totals(){
   t.revK=ST.typ==='all'?t.s[8]:null;t.rev=t.revK==null?null:t.revK/FX;return t;
 }
 function render(){
-  if(!D)return;renderChnView();var t=totals(),j=t.j;
+  if(!D)return;renderChnView();renderPF();var t=totals(),j=t.j;
   var steps=(ST.typ==='o'?[]:[['Показы',t.impr],['Клики',t.clicks]]).concat([['Лиды',j[1]],['Квал. лиды',j[2]],['Встречи',j[3]],['Продажи',t.sales]]);
   var cols=['#1d4ed8','#2563eb','#3b82f6','#60a5fa','#93c5fd','#a5c4fd','#bfdbfe'];
   var mxv=Math.max(1,steps[0][1]);
@@ -397,11 +414,11 @@ var COLS_SALES=[['date','Дата покупки'],['src','Источник'],['
 function zr(){return {spend:0,impr:0,reach:0,clicks:0,fb:0,zay:0,lid:0,q:0,naz:0,prov:0,pre:0,won:0,sale:0,rev:0,slt:0,sqf:0,sqop:0,lt:0,lo:0,qt:0,qo:0}}
 var COLS_CTY=[['name','Страна'],['spend','Расход'],['lid','Лиды'],['lt','Лиды таргет'],['lo','Лиды органика'],['cpl','Цена лида'],['q','Квалы'],['qt','Квалы таргет'],['qo','Квалы органика'],['cpq','Цена квала'],['l2q','Лид→Квал'],['naz','Назначено'],['q2n','Квал→Назн.'],['prov','Проведено'],['n2p','Доходимость'],['sale','Продажи'],['p2s','Проведено→Продажа'],['rev','Выручка'],['cac','CAC'],['romi','ROMI']];
 var COLS_CHN=[['name','Канал'],['zay','Заявки'],['lid','Лиды'],['lt','Лиды таргет'],['lo','Лиды органика'],['q','Квалы'],['qt','Квалы таргет'],['qo','Квалы органика'],['l2q','Лид→Квал'],['sale','Продажи'],['slt','Продажи таргет'],['sqf','Продажи органика']];
-var CHN_N={I:'📸 Instagram',W:'💬 WhatsApp',F:'📝 Формы / Тильда',X:'❔ Не определён'};
+var CHN_N={I:'📸 Instagram',W:'💬 WhatsApp',T:'🌐 Тильда',F:'📝 Формы (тесты)',X:'❔ Не определён'};
 function chnRows(){var C=D.chn;if(!C)return [];var y=ST.typ,acc={};
   Object.keys(C.d||{}).forEach(function(d){if(!inR(d))return;var m=C.d[d];Object.keys(m).forEach(function(c){var v=m[c],o=acc[c]=acc[c]||zr();o.zay+=v[6]||0;o.lt+=v[0];o.lo+=v[1];o.lu=(o.lu||0)+v[2];o.qt+=v[3];o.qo+=v[4];o.qu=(o.qu||0)+v[5]})});
   Object.keys(C.s||{}).forEach(function(d){if(!inR(d))return;var m=C.s[d];Object.keys(m).forEach(function(c){var v=m[c],o=acc[c]=acc[c]||zr();o.slt+=v[0];o.sqf+=v[1]})});
-  return ['I','W','F','X'].filter(function(c){return acc[c]}).map(function(c){var o=acc[c];o.name=CHN_N[c];
+  return ['I','W','T','F','X'].filter(function(c){return acc[c]}).map(function(c){var o=acc[c];o.name=CHN_N[c];
     o.lid=y==='t'?o.lt:y==='o'?o.lo:o.lt+o.lo+(o.lu||0);o.q=y==='t'?o.qt:y==='o'?o.qo:o.qt+o.qo+(o.qu||0);o.sale=y==='t'?o.slt:y==='o'?o.sqf:o.slt+o.sqf;finish(o);return o})}
 function ctyRows(){var C=D.cty;if(!C)return [];var F=C.fields,ix=function(k){return F.indexOf(k)};var CN={'США':'США','Китай':'Китай','Италия':'Италия','Германия':'Германия','Кипр':'Кипр','Малайзия':'Малайзия'};
   return Object.keys(C.c).map(function(c){var o=zr();o.name=c;var a={};F.forEach(function(k){a[k]=0});
