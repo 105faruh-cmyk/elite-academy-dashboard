@@ -352,7 +352,7 @@ function render(){
   $('vRomi').textContent=romi==null?'—':(romi>0?'+':'')+nf(romi*100)+'%';$('vRomi').className='big '+(romi==null?'':romi>=0?'pos':'neg');
   $('vRoas').textContent=roas==null?'—':nf(roas*100)+'%';
   $('vPay').textContent=roas==null?'—':nf(roas,2)+' X';
-  applyVis();drawChart();renderTable();
+  applyVis();planLines();drawChart();renderTable();
 }
 
 var ORG_CATS=[['Прямой запрос','📩',/прям/i],['Создана менеджером','👤',/создан|менеджер|звонок/i],['WhatsApp','💬',/whats|вотсап/i],['TikTok','🎵',/tiktok|тт/i],['Формы и тесты','📝',/тильд|сайт|тест|опрос/i],['Рефералка','🤝',/рефер|друг/i]];
@@ -362,6 +362,18 @@ function renderOrgSrc(){var box=$('orgSrc');if(!box)return;if(ST.typ!=='o'){box.
   var ic={'Другое / без записи':'❔'};ORG_CATS.forEach(function(x){ic[x[0]]=x[1]});
   box.innerHTML=Object.keys(c).filter(function(k){return c[k]>0||k==='Прямой запрос'}).map(function(k){return '<div class="card"><div class="lbl">Продажи · '+k+'<span class="ic">'+ic[k]+'</span></div><div class="big">'+nf(c[k])+'</div><div class="sub">'+(tot?nf(c[k]/tot*100)+'% от продаж органики':'')+'</div></div>'}).join('');
   box.hidden=false;var n=box.children.length;box.style.gridTemplateColumns=window.innerWidth>640?'repeat('+Math.min(n,4)+',1fr)':''}
+
+function planFor(k){var P=D.plan||{};if(!ST.from||!ST.to)return null;var tot=0,has=false;
+  var a=new Date(ST.from+'T00:00:00Z'),b=new Date(ST.to+'T00:00:00Z');
+  for(var d=new Date(a);d<=b;d.setUTCDate(d.getUTCDate()+1)){var m=d.toISOString().slice(0,7),pl=P[m];if(!pl||pl[k]==null)continue;has=true;var dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate();tot+=pl[k]/dim}
+  return has?tot:null}
+function planLines(){var y=ST.typ;
+  var map={vLeads:y==='t'?'lt':y==='o'?'lo':y==='all'?'l':null,vQ:y==='t'?'qt':y==='o'?'qo':y==='all'?'q':null,vNaz:y==='all'?'naz':null,vWon:y==='all'?'sale':null,sSal:y==='all'?'sale':null,sLt:'lt',sQf:'qt',vSpend:(y==='all'||y==='t')?'sp':null};
+  Object.keys(map).forEach(function(id){var el=$(id);if(!el)return;var card=el.closest('.card');if(!card)return;var pd=card.querySelector('.plan');var k=map[id],pl=k?planFor(k):null;
+    if(pl==null){if(pd)pd.remove();return}
+    if(!pd){pd=document.createElement('div');pd.className='sub plan';card.appendChild(pd)}
+    var f=parseFloat((el.textContent||'').replace(/[^\d,.-]/g,'').replace(/\s/g,'').replace(',','.'))||0;var pc=pl?f/pl*100:0;
+    var money=k==='sp';pd.innerHTML='план '+(money?'$':'')+nf(pl)+' · факт '+(money?'$':'')+nf(f)+' · <b style="color:'+(money?(pc<=105?'#16a34a':'#dc2626'):(pc>=95?'#16a34a':'#dc2626'))+'">'+nf(pc)+'%</b>'})}
 function applyVis(){ // у органики — только то, что к ней относится
   var org=ST.typ==='o';
   var vis=function(id,on){var c=$(id).closest('.card');if(c)c.hidden=!on};
