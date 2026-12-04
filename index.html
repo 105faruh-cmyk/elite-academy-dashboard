@@ -363,9 +363,12 @@ function renderOrgSrc(){var box=$('orgSrc');if(!box)return;if(ST.typ!=='o'){box.
   box.innerHTML=Object.keys(c).filter(function(k){return c[k]>0||k==='Прямой запрос'}).map(function(k){return '<div class="card"><div class="lbl">Продажи · '+k+'<span class="ic">'+ic[k]+'</span></div><div class="big">'+nf(c[k])+'</div><div class="sub">'+(tot?nf(c[k]/tot*100)+'% от продаж органики':'')+'</div></div>'}).join('');
   box.hidden=false;var n=box.children.length;box.style.gridTemplateColumns=window.innerWidth>640?'repeat('+Math.min(n,4)+',1fr)':''}
 
-function planFor(k){var P=D.plan||{};if(!ST.from||!ST.to)return null;var tot=0,has=false;
-  var a=new Date(ST.from+'T00:00:00Z'),b=new Date(ST.to+'T00:00:00Z');
-  for(var d=new Date(a);d<=b;d.setUTCDate(d.getUTCDate()+1)){var m=d.toISOString().slice(0,7),pl=P[m];if(!pl||pl[k]==null)continue;has=true;var dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate();tot+=pl[k]/dim}
+function planFor(k){var P=D.plan||{};if(!ST.from||!ST.to)return null;var tot=0,has=false,last=TODAY||ST.to;
+  Object.keys(P).forEach(function(m){var pl=P[m];if(!pl||pl[k]==null)return;var dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),m1=m+'-01',mN=m+'-'+String(dim).padStart(2,'0');
+    var a=ST.from>m1?ST.from:m1,b=ST.to<mN?ST.to:mN;if(a>b)return;has=true;
+    var full=a===m1&&(b===mN||b>=(last<mN?last:mN)); // выбран весь месяц (до последнего дня с данными) — план на весь месяц
+    if(full){tot+=pl[k];return}
+    var n=Math.round((new Date(b+'T00:00:00Z')-new Date(a+'T00:00:00Z'))/864e5)+1;tot+=pl[k]*n/dim});
   return has?tot:null}
 function planLines(){var y=ST.typ;
   var map={vLeads:y==='t'?'lt':y==='o'?'lo':y==='all'?'l':null,vQ:y==='t'?'qt':y==='o'?'qo':y==='all'?'q':null,vNaz:y==='all'?'naz':null,vProv:y==='all'?'prov':null,vWon:y==='all'?'sale':null,sSal:y==='all'?'sale':null,sLt:'lt',sQf:'qt',vSpend:(y==='all'||y==='t')?'sp':null};
