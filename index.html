@@ -92,7 +92,7 @@ svg text{font-family:inherit}
 @media (max-width:640px){.wrap{padding:18px 12px 40px}h1{font-size:30px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.funnel,.spend{grid-column:1 / -1}.row2{grid-template-columns:repeat(2,1fr);gap:10px}.row3{grid-template-columns:1fr;gap:10px}.row4,.row5{grid-template-columns:repeat(2,1fr);gap:10px}.grid .k6{grid-column:span 1}.big{font-size:24px;margin-top:14px}.sr .big{font-size:22px}.pop{position:fixed;left:12px;right:12px;top:80px;width:auto}.tools input{min-width:0;width:100%}.card{padding:14px}}
 [hidden]{display:none!important}
 .logo{display:block;height:64px;width:auto;margin:0 0 8px}@media (max-width:640px){.logo{height:46px}}
-</style>
+.chnv{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.chnv .card h3{margin:0 0 12px;font-size:18px}.chnv .mini{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.chnv .mini .big{font-size:30px;margin-top:6px}.chnv .sub b{color:var(--ink,#0f172a)}@media (max-width:900px){.chnv{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <div id="login"><form id="lf" autocomplete="on">
@@ -125,6 +125,7 @@ svg text{font-family:inherit}
   <div class="chips" id="types" role="group" aria-label="Тип лидов">
     <button data-t="all" class="on">Все</button><button data-t="t">Таргет</button><button data-t="T">Тильда</button><button data-t="R">Трафик</button><button data-t="o">Органика</button><button id="gocty" style="margin-left:12px">🌍 Страны</button><button id="gochn">📲 Каналы</button>
   </div>
+  <div id="chnView" class="chnv" hidden></div>
   <div class="grid">
     <div class="card funnel">
       <div class="lbl">Воронка</div>
@@ -254,7 +255,7 @@ function init(){
   document.querySelectorAll('#tabs button').forEach(function(b){b.addEventListener('click',function(){
     document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});var nl=b.dataset.l;if(nl==='camp'){ST.fc=null;ST.fa=null}else if(nl==='adset'){ST.fa=null}setLevel(nl);return;ST.sort=ST.level==='day'||ST.level==='sales'?'date':'spend';ST.asc=false;renderTable();})});
   document.querySelectorAll('#types button[data-t]').forEach(function(b){b.addEventListener('click',function(){
-    document.querySelectorAll('#types button[data-t]').forEach(function(x){x.classList.toggle('on',x===b)});ST.typ=b.dataset.t;render();})});
+    document.querySelectorAll('#types button[data-t]').forEach(function(x){x.classList.toggle('on',x===b)});ST.typ=b.dataset.t;if(ST.chnv){ST.chnv=false;showChn()}render();})});
   $('q').addEventListener('input',function(){ST.q=this.value.toLowerCase();renderTable()});
   $('rf').addEventListener('click',refresh);
   window.addEventListener('resize',function(){applyVis();drawChart()});
@@ -263,7 +264,17 @@ function setRange(a,b){if(a>b){var t=a;a=b;b=t}ST.from=a;ST.to=b;
   $('dpl').textContent=a===b?fmtLong(a):fmtD(a)+' — '+fmtLong(b);render();}
 function inR(d){return d>=ST.from&&d<=ST.to}
 $('gocty').addEventListener('click',function(){setLevel('cty');$('tabs').scrollIntoView({behavior:'smooth',block:'start'})});
-$('gochn').addEventListener('click',function(){setLevel('chn');$('tabs').scrollIntoView({behavior:'smooth',block:'start'})});
+$('gochn').addEventListener('click',function(){ST.chnv=!ST.chnv;showChn()});
+function showChn(){var on=!!ST.chnv;$('gochn').classList.toggle('on',on);$('chnView').hidden=!on;document.querySelector('.grid').hidden=on;if(on){renderChnView();setLevel('chn')}}
+function renderChnView(){var box=$('chnView');if(!box||!ST.chnv)return;var y=ST.typ;ST.typ='all';var R=chnRows();ST.typ=y;
+  var TL=R.reduce(function(a,o){return a+o.lid},0),TQ=R.reduce(function(a,o){return a+o.q},0),TS=R.reduce(function(a,o){return a+o.sale},0);
+  var p=function(a,b){return b?nf(a/b*100)+'%':'—'};
+  box.innerHTML=R.filter(function(o){return o.name.indexOf('Не опред')<0||o.sale}).map(function(o){return '<div class="card"><h3>'+o.name+'</h3><div class="mini">'+
+   '<div><div class="lbl">Лиды</div><div class="big">'+nf(o.lid)+'</div><div class="sub">таргет <b>'+nf(o.lt)+'</b> · органика <b>'+nf(o.lo)+'</b><br>'+p(o.lid,TL)+' всех лидов</div></div>'+
+   '<div><div class="lbl">Квалы</div><div class="big">'+nf(o.q)+'</div><div class="sub">таргет <b>'+nf(o.qt)+'</b> · органика <b>'+nf(o.qo)+'</b><br>лид→квал '+p(o.q,o.lid)+'</div></div>'+
+   '<div><div class="lbl">Продажи</div><div class="big">'+nf(o.sale)+'</div><div class="sub">таргет <b>'+nf(o.slt)+'</b> · органика <b>'+nf(o.sqf)+'</b><br>'+p(o.sale,TS)+' всех продаж</div></div>'+
+   '<div><div class="lbl">Заявки</div><div class="big">'+nf(o.zay)+'</div><div class="sub">заявка→лид '+p(o.lid,o.zay)+'<br>квал→продажа '+p(o.sale,o.q)+'</div></div>'+
+   '</div></div>'}).join('')}
 function setLevel(l){ST.level=l;document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x.dataset.l===l)});ST.sort=l==='day'||l==='sales'?'date':l==='chn'?'lid':'spend';ST.asc=false;renderTable()}
 var NURK=/nurken|нуркен/i;
 function cln(s){return (s||'').replace(/^\s*"[^"]*"\s*/,'')}
@@ -295,7 +306,7 @@ function totals(){
   t.revK=ST.typ==='all'?t.s[8]:null;t.rev=t.revK==null?null:t.revK/FX;return t;
 }
 function render(){
-  if(!D)return;var t=totals(),j=t.j;
+  if(!D)return;renderChnView();var t=totals(),j=t.j;
   var steps=(ST.typ==='o'?[]:[['Показы',t.impr],['Клики',t.clicks]]).concat([['Лиды',j[1]],['Квал. лиды',j[2]],['Встречи',j[3]],['Продажи',t.sales]]);
   var cols=['#1d4ed8','#2563eb','#3b82f6','#60a5fa','#93c5fd','#a5c4fd','#bfdbfe'];
   var mxv=Math.max(1,steps[0][1]);
