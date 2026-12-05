@@ -165,6 +165,7 @@ svg text{font-family:inherit}
       <div class="card"><div class="lbl">ROMI<span class="ic">%</span></div><div class="big" id="vRomi"></div><div class="sub">(оборот − расход) ÷ расход</div></div>
       <div class="card"><div class="lbl">ROAS<span class="ic">↗</span></div><div class="big" id="vRoas"></div><div class="sub">оборот ÷ расход, в процентах</div></div>
       <div class="card"><div class="lbl">Окупаемость<span class="ic">×</span></div><div class="big x" id="vPay"></div><div class="sub">во сколько раз оборот больше расхода</div></div>
+      <div class="card" hidden id="vPayFC"><div class="lbl">Окупаемость по факту<span class="ic">×</span></div><div class="big x" id="vPayF"></div><div class="sub" id="vPayFS"></div></div>
     </div>
     <div class="card chart">
       <div class="lbl">Динамика по дням</div>
@@ -366,7 +367,7 @@ function renderOrgSrc(){var box=$('orgSrc');if(!box)return;if(ST.typ!=='o'){box.
 function fullMonth(){if(!ST.from||!ST.to||ST.from.slice(0,7)!==ST.to.slice(0,7)||ST.from.slice(8)!=='01')return null;var m=ST.from.slice(0,7),dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),mN=m+'-'+String(dim).padStart(2,'0'),last=TODAY||ST.to;return (ST.to===mN||ST.to>=(last<mN?last:mN))?m:null}
 
 function tOv(){if(ST.typ!=='t'||!D)return null;return (D.tsales||{})[fullMonth()]||null}
-function tOver(){var o=tOv();if(!o)return;
+function tOver(){var fc=$('vPayFC'),o=tOv();fc.hidden=true;var pl=$('vPay').closest('.card').querySelector('.lbl').firstChild;pl.textContent='Окупаемость';if(!o)return;
   var show=function(id){var c=$(id).closest('.card');c.hidden=false;c.parentNode.hidden=false;return c};
   $('vAvg').textContent=nf(o.u/o.n)+' сом';$('vAvgS').textContent='≈ '+usd(o.u/o.n/FX)+' · по таргету ('+o.n+' студентов)';
   var cs=show('sSal');cs.querySelector('.lbl').firstChild.textContent='Продажи с таргета ';$('sSal').textContent=nf(o.n);cs.querySelector('.sub').textContent='студентов за месяц';
@@ -377,10 +378,10 @@ function tOver(){var o=tOv();if(!o)return;
   var c=$('sRev').closest('.card');c.hidden=false;c.parentNode.hidden=false;c.querySelector('.lbl').firstChild.textContent='Сумма чеков (успешка) ';
   $('sRev').textContent=nf(o.u)+' сом';$('sRevS').innerHTML='факт оплат: <b>'+nf(o.f)+' сом</b> · '+nf(o.n)+' студентов';
   if(spK||o.pu){var pu=o.pu||o.u/spK,pf=o.pf||o.f/spK;
-    $('vPay').textContent=nf(pu,1)+' X';$('vPay').nextElementSibling.innerHTML='по успешке · <b>по факту '+nf(pf,1)+' X</b>';
+    $('vPay').textContent=nf(pu,1)+' X';pl.textContent='Окупаемость по успешке';$('vPay').nextElementSibling.textContent='сумма чеков '+nf(o.u)+' сом ÷ расход';fc.hidden=false;$('vPayF').textContent=nf(pf,1)+' X';$('vPayFS').textContent='факт оплат '+nf(o.f)+' сом ÷ расход';
     $('vRoas').textContent=nf(pu*100)+'%';$('vRoas').nextElementSibling.textContent='по факту '+nf(pf*100)+'%';
     $('vRomi').textContent='+'+nf((pu-1)*100)+'%';$('vRomi').className='big pos';$('vRomi').nextElementSibling.textContent='по факту +'+nf((pf-1)*100)+'%';
-    [$('vPay'),$('vRoas'),$('vRomi')].forEach(function(e){var cc=e.closest('.card');cc.hidden=false;cc.parentNode.hidden=false})}}
+    [$('vPay'),$('vRoas'),$('vRomi')].forEach(function(e){var cc=e.closest('.card');cc.hidden=false;cc.parentNode.hidden=false});var rr=fc.parentNode,nn=[].filter.call(rr.children,function(c){return !c.hidden}).length;rr.style.gridTemplateColumns=window.innerWidth>640?'repeat('+nn+',1fr)':''}}
 function planFor(k){var P=D.plan||{};if(!ST.from||!ST.to)return null;var tot=0,has=false,last=TODAY||ST.to;
   Object.keys(P).forEach(function(m){var pl=P[m];if(!pl||pl[k]==null)return;var dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),m1=m+'-01',mN=m+'-'+String(dim).padStart(2,'0');
     var a=ST.from>m1?ST.from:m1,b=ST.to<mN?ST.to:mN;if(a>b)return;has=true;
