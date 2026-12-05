@@ -324,7 +324,7 @@ function totals(){
 }
 function render(){
   if(!D)return;renderChnView();renderPF();var t=totals(),j=t.j;
-  var steps=(ST.typ==='o'?[]:[['Показы',t.impr],['Клики',t.clicks]]).concat([['Лиды',j[1]],['Квал. лиды',j[2]],['Встречи',j[3]],['Продажи',t.sales]]);
+  var steps=(ST.typ==='o'?[]:[['Показы',t.impr],['Клики',t.clicks]]).concat([['Лиды',j[1]],['Квал. лиды',j[2]],['Встречи',j[3]],['Продажи',tOv()?tOv().n:t.sales]]);
   var cols=['#1d4ed8','#2563eb','#3b82f6','#60a5fa','#93c5fd','#a5c4fd','#bfdbfe'];
   var mxv=Math.max(1,steps[0][1]);
   $('fun').innerHTML=steps.map(function(s,i){var prev=i?steps[i-1][1]:null;var w=s[1]>0?Math.max(2,Math.log10(s[1]+1)/Math.log10(mxv+1)*100):0;
@@ -365,7 +365,13 @@ function renderOrgSrc(){var box=$('orgSrc');if(!box)return;if(ST.typ!=='o'){box.
 
 function fullMonth(){if(!ST.from||!ST.to||ST.from.slice(0,7)!==ST.to.slice(0,7)||ST.from.slice(8)!=='01')return null;var m=ST.from.slice(0,7),dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),mN=m+'-'+String(dim).padStart(2,'0'),last=TODAY||ST.to;return (ST.to===mN||ST.to>=(last<mN?last:mN))?m:null}
 
-function tOver(){var m=fullMonth(),o=(D.tsales||{})[m];if(ST.typ!=='t'||!o)return;
+function tOv(){if(ST.typ!=='t'||!D)return null;return (D.tsales||{})[fullMonth()]||null}
+function tOver(){var o=tOv();if(!o)return;
+  var show=function(id){var c=$(id).closest('.card');c.hidden=false;c.parentNode.hidden=false;return c};
+  $('vAvg').textContent=nf(o.u/o.n)+' сом';$('vAvgS').textContent='≈ '+usd(o.u/o.n/FX)+' · по таргету ('+o.n+' студентов)';
+  var cs=show('sSal');cs.querySelector('.lbl').firstChild.textContent='Продажи с таргета ';$('sSal').textContent=nf(o.n);cs.querySelector('.sub').textContent='студентов за месяц';
+  show('sLt');show('sQf');
+  var r=$('sSal').closest('.row5,.row4,.row2,.row3');if(r){var n=[].filter.call(r.children,function(c){return !c.hidden}).length;r.style.gridTemplateColumns=window.innerWidth>640?'repeat('+n+',1fr)':''}
   var spK=(window._TSP||0)*FX;
   $('vWon').textContent=nf(o.n);
   var c=$('sRev').closest('.card');c.hidden=false;c.parentNode.hidden=false;c.querySelector('.lbl').firstChild.textContent='Сумма чеков (успешка) ';
