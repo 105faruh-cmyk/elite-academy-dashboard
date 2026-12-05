@@ -60,7 +60,7 @@ if os.path.exists(P('countries.json')):
 # Купившие из таблицы «Анализ купивших»: [ФИО, t/o, слово, дата покупки, дата заявки, пакет, страна]
 # каналы: chn.json = {"d":{"YYYY-MM-DD":{"I"|"W"|"F"|"X":[лиды т, лиды о, лиды ?, квалы т, квалы о, квалы ?, заявки]}}, "s":{"YYYY-MM-DD":{канал:[продажи т, продажи о]}}}
 if os.path.exists(P('plan.json')):
-    _pl = json.load(open(P('plan.json'))); D['pfact'] = _pl.pop('_fact', {}); D['plan'] = _pl
+    _pl = json.load(open(P('plan.json'))); D['pfact'] = _pl.pop('_fact', {}); D['tsales'] = _pl.pop('_tsales', {}); D['plan'] = _pl
 if os.path.exists(P('chn.json')):
     D['chn'] = json.load(open(P('chn.json')))
 if os.path.exists(P('buyers.json')):

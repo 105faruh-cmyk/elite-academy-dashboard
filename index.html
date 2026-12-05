@@ -329,7 +329,7 @@ function render(){
   var mxv=Math.max(1,steps[0][1]);
   $('fun').innerHTML=steps.map(function(s,i){var prev=i?steps[i-1][1]:null;var w=s[1]>0?Math.max(2,Math.log10(s[1]+1)/Math.log10(mxv+1)*100):0;
     return '<div class="fr"><div class="ft">'+s[0]+'</div><div class="fb"><i style="width:'+w+'%;background:'+cols[i]+'"></i></div><div class="fn"><b>'+nf(s[1])+'</b><span>'+(i?pct(prev?s[1]/prev:null):'')+'</span></div></div>'}).join('');
-  $('vSpend').textContent=usd(t.spend);$('vRev').textContent=usd(t.rev);
+  window._TSP=t.spend;$('vSpend').textContent=usd(t.spend);$('vRev').textContent=usd(t.rev);
   $('vRevL').textContent='Оборот';
   var ratio=t.spend&&t.rev?t.rev/t.spend:0;$('vBar').style.width=Math.min(100,ratio*100)+'%';
   var hasRev=false;$('vRevBox').hidden=!hasRev;$('vBarBox').hidden=!hasRev;$('vBarT').hidden=!hasRev;$('vBarT').textContent=hasRev?nf(t.revK)+' сом · выручка по договорам за период':'';
@@ -352,7 +352,7 @@ function render(){
   $('vRomi').textContent=romi==null?'—':(romi>0?'+':'')+nf(romi*100)+'%';$('vRomi').className='big '+(romi==null?'':romi>=0?'pos':'neg');
   $('vRoas').textContent=roas==null?'—':nf(roas*100)+'%';
   $('vPay').textContent=roas==null?'—':nf(roas,2)+' X';
-  applyVis();planLines();drawChart();renderTable();
+  applyVis();planLines();tOver();drawChart();renderTable();
 }
 
 var ORG_CATS=[['Прямой запрос','📩',/прям/i],['Создана менеджером','👤',/создан|менеджер|звонок/i],['WhatsApp','💬',/whats|вотсап/i],['TikTok','🎵',/tiktok|тт/i],['Формы и тесты','📝',/тильд|сайт|тест|опрос/i],['Рефералка','🤝',/рефер|друг/i]];
@@ -364,6 +364,17 @@ function renderOrgSrc(){var box=$('orgSrc');if(!box)return;if(ST.typ!=='o'){box.
   box.hidden=false;var n=box.children.length;box.style.gridTemplateColumns=window.innerWidth>640?'repeat('+Math.min(n,4)+',1fr)':''}
 
 function fullMonth(){if(!ST.from||!ST.to||ST.from.slice(0,7)!==ST.to.slice(0,7)||ST.from.slice(8)!=='01')return null;var m=ST.from.slice(0,7),dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),mN=m+'-'+String(dim).padStart(2,'0'),last=TODAY||ST.to;return (ST.to===mN||ST.to>=(last<mN?last:mN))?m:null}
+
+function tOver(){var m=fullMonth(),o=(D.tsales||{})[m];if(ST.typ!=='t'||!o)return;
+  var spK=(window._TSP||0)*FX;
+  $('vWon').textContent=nf(o.n);
+  var c=$('sRev').closest('.card');c.hidden=false;c.parentNode.hidden=false;c.querySelector('.lbl').firstChild.textContent='Сумма чеков (успешка) ';
+  $('sRev').textContent=nf(o.u)+' сом';$('sRevS').innerHTML='факт оплат: <b>'+nf(o.f)+' сом</b> · '+nf(o.n)+' студентов';
+  if(spK||o.pu){var pu=o.pu||o.u/spK,pf=o.pf||o.f/spK;
+    $('vPay').textContent=nf(pu,1)+' X';$('vPay').nextElementSibling.innerHTML='по успешке · <b>по факту '+nf(pf,1)+' X</b>';
+    $('vRoas').textContent=nf(pu*100)+'%';$('vRoas').nextElementSibling.textContent='по факту '+nf(pf*100)+'%';
+    $('vRomi').textContent='+'+nf((pu-1)*100)+'%';$('vRomi').className='big pos';$('vRomi').nextElementSibling.textContent='по факту +'+nf((pf-1)*100)+'%';
+    [$('vPay'),$('vRoas'),$('vRomi')].forEach(function(e){var cc=e.closest('.card');cc.hidden=false;cc.parentNode.hidden=false})}}
 function planFor(k){var P=D.plan||{};if(!ST.from||!ST.to)return null;var tot=0,has=false,last=TODAY||ST.to;
   Object.keys(P).forEach(function(m){var pl=P[m];if(!pl||pl[k]==null)return;var dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),m1=m+'-01',mN=m+'-'+String(dim).padStart(2,'0');
     var a=ST.from>m1?ST.from:m1,b=ST.to<mN?ST.to:mN;if(a>b)return;has=true;
