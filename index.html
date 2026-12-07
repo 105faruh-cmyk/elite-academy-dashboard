@@ -444,7 +444,7 @@ function drawChart(){
 /* ---------- table ---------- */
 var COLS_AD=[['name','Название'],['status','Статус'],['spend','Расход'],['impr','Показы'],['reach','Охват'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['fb','Заявки FB / сайт'],['cpz','Цена заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['l2q','Лид→Квал'],['cpq','Цена квал.'],['naz','Встречи'],['sale','Продажи']];
 var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки FB / сайт'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
-var COLS_SALES=[['date','Дата покупки'],['src','Источник'],['pkg','Пакет'],['sum','Сумма, сом'],['cty','Страна'],['req','Дата заявки'],['cyc','Дней до покупки']];
+var COLS_SALES=[['date','Дата покупки'],['name','ФИО'],['src','Источник'],['pkg','Пакет'],['sum','Сумма, сом'],['cty','Страна'],['req','Дата заявки'],['cyc','Дней до покупки']];
 function zr(){return {spend:0,impr:0,reach:0,clicks:0,fb:0,zay:0,lid:0,q:0,naz:0,prov:0,pre:0,won:0,sale:0,rev:0,slt:0,sqf:0,sqop:0,lt:0,lo:0,qt:0,qo:0}}
 var COLS_CTY=[['name','Страна'],['spend','Расход'],['lid','Лиды'],['lt','Лиды таргет'],['lo','Лиды органика'],['cpl','Цена лида'],['q','Квалы'],['qt','Квалы таргет'],['qo','Квалы органика'],['cpq','Цена квала'],['l2q','Лид→Квал'],['naz','Назначено'],['q2n','Квал→Назн.'],['prov','Проведено'],['n2p','Доходимость'],['sale','Продажи'],['p2s','Проведено→Продажа'],['rev','Выручка'],['cac','CAC'],['romi','ROMI']];
 var COLS_CHN=[['name','Канал'],['zay','Заявки'],['lid','Лиды'],['lt','Лиды таргет'],['lo','Лиды органика'],['q','Квалы'],['qt','Квалы таргет'],['qo','Квалы органика'],['l2q','Лид→Квал'],['sale','Продажи'],['slt','Продажи таргет'],['sqf','Продажи органика']];
@@ -471,7 +471,7 @@ function rowsFor(level){
   if(level==='sales'){
     return (D.buyers||[]).filter(function(b){return b[3]&&inR(b[3])&&buyerOk(b)}).map(function(b){
       var cyc=b[4]?Math.round((new Date(b[3])-new Date(b[4]))/864e5):null;
-      return {date:b[3],name:'',src:(b[2]==='Тильда'?'Тильда':b[1]==='t'?'Таргет':'Органика')+(b[2]&&b[2]!=='Тильда'?' · '+b[2]:''),pkg:b[5],sum:b[7]||null,cty:b[6],req:b[4],cyc:cyc}});
+      return {date:b[3],name:b[0]||'',src:(b[2]==='Тильда'?'Тильда':b[1]==='t'?'Таргет':'Органика')+(b[2]&&b[2]!=='Тильда'?' · '+b[2]:''),pkg:b[5],sum:b[7]||null,cty:b[6],req:b[4],cyc:cyc}});
   }
   if(level==='day'){
     return DAYS.filter(inR).map(function(d){var o=zr(),m=mday(d),j=jday(d);['spend','impr','reach','clicks'].forEach(function(k){o[k]=m[k]});o.fb=m.fb+m.fbT;

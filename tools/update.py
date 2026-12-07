@@ -64,7 +64,7 @@ if os.path.exists(P('plan.json')):
 if os.path.exists(P('chn.json')):
     D['chn'] = json.load(open(P('chn.json')))
 if os.path.exists(P('buyers.json')):
-    D['buyers'] = [[''] + b[1:] for b in json.load(open(P('buyers.json')))]  # ФИО на дашборд не выкладываем
+    D['buyers'] = json.load(open(P('buyers.json')))  # с ФИО (по просьбе Фаруха, 07.12)
 
 active = collections.defaultdict(set)
 for d, rows in D['meta'].items():
