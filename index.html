@@ -539,7 +539,7 @@ function renderTable(){
   // порядок групп: активные — вовлечённость, трафик, Тильда; выключенные — вовлечённость, Тильда, трафик
   var grp=function(o){if(!o.src)return 9;var on=/ACTIVE/.test(o.status)&&!/PAUSED/.test(o.status);return on?{t:0,R:1,T:2}[o.src]:{t:3,T:4,R:5}[o.src]};
   var byGrp=['camp','adset','ad'].indexOf(ST.level)>=0;
-  var k=ST.sort;rows.sort(function(a,b){if(byGrp){var g=grp(a)-grp(b);if(g)return g;}var x=a[k],y=b[k];if(x==null)x=-Infinity;if(y==null)y=-Infinity;if(typeof x==='string')return ST.asc?x.localeCompare(y):y.localeCompare(x);return ST.asc?x-y:y-x});
+  var k=ST.sort;rows.sort(function(a,b){if(sales){var nf=(a.name?0:1)-(b.name?0:1);if(nf)return nf;}if(byGrp){var g=grp(a)-grp(b);if(g)return g;}var x=a[k],y=b[k];if(x==null)x=-Infinity;if(y==null)y=-Infinity;if(typeof x==='string')return ST.asc?x.localeCompare(y):y.localeCompare(x);return ST.asc?x-y:y-x});
   var cols=sales?COLS_SALES:ST.level==='day'?COLS_DAY:ST.level==='cty'?COLS_CTY:ST.level==='chn'?COLS_CHN:COLS_AD;
   if(ST.typ==='o')cols=cols.filter(function(c){return ['spend','impr','reach','clicks','ctr','cpc','fb','cpz','cpl','cpq','rev','romi','roas','lt','qt','sqop'].indexOf(c[0])<0});
   $('th').innerHTML='<tr>'+cols.map(function(c){var key=c[0]==='name'&&ST.level==='day'?'date':c[0];return '<th data-k="'+key+'" class="'+(ST.sort===key?'sorted'+(ST.asc?' asc':''):'')+'">'+c[1]+'</th>'}).join('')+'</tr>';
