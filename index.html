@@ -299,7 +299,7 @@ function cln(s){return (s||'').replace(/^\s*"[^"]*"\s*/,'')}
 function passA(a,level){if(NURK.test(a[1]+' '+a[2]+' '+a[3]))return false;if(['camp','adset','ad'].indexOf(level)<0)return true;if(ST.fc&&level!=='camp'&&cln(a[2])!==ST.fc)return false;if(ST.fa&&level==='ad'&&cln(a[3])!==ST.fa)return false;return true}
 
 /* ---------- aggregation ---------- */
-var ZFROM='2026-12-07'; // с 7.12 «Заявки» = заявки amoCRM (таргет + Тильда), раньше — заявки FB
+var ZFROM=''; // «Заявки» = только заявки amoCRM (таргет + Тильда), заявки FB не используются
 function amoZ(d){var m=D.j[d]||{},n=0;['t','T'].forEach(function(t){if(srcOk(t)&&m[t])n+=m[t][0]||0});return n}
 function srcOk(s){return ST.typ==='all'||ST.typ===s}
 function adOk(s){return srcOk(s)||(ST.typ==='t'&&s==='T')}
@@ -444,8 +444,8 @@ function drawChart(){
 }
 
 /* ---------- table ---------- */
-var COLS_AD=[['name','Название'],['status','Статус'],['spend','Расход'],['impr','Показы'],['reach','Охват'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['fb','Заявки (FB до 6.12 · amo с 7.12)'],['cpz','Цена заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['l2q','Лид→Квал'],['cpq','Цена квал.'],['naz','Встречи'],['sale','Продажи']];
-var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки (FB до 6.12 · amo с 7.12)'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
+var COLS_AD=[['name','Название'],['status','Статус'],['spend','Расход'],['impr','Показы'],['reach','Охват'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['fb','Заявки amo'],['cpz','Цена заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['l2q','Лид→Квал'],['cpq','Цена квал.'],['naz','Встречи'],['sale','Продажи']];
+var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки amo'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
 var COLS_SALES=[['date','Дата покупки'],['name','ФИО'],['src','Источник'],['pkg','Пакет'],['sum','Сумма, сом'],['cty','Страна'],['req','Дата заявки'],['cyc','Дней до покупки']];
 function zr(){return {spend:0,impr:0,reach:0,clicks:0,fb:0,zay:0,lid:0,q:0,naz:0,prov:0,pre:0,won:0,sale:0,rev:0,slt:0,sqf:0,sqop:0,lt:0,lo:0,qt:0,qo:0}}
 var COLS_CTY=[['name','Страна'],['spend','Расход'],['lid','Лиды'],['lt','Лиды таргет'],['lo','Лиды органика'],['cpl','Цена лида'],['q','Квалы'],['qt','Квалы таргет'],['qo','Квалы органика'],['cpq','Цена квала'],['l2q','Лид→Квал'],['naz','Назначено'],['q2n','Квал→Назн.'],['prov','Проведено'],['n2p','Доходимость'],['sale','Продажи'],['p2s','Проведено→Продажа'],['rev','Выручка'],['cac','CAC'],['romi','ROMI']];
@@ -486,11 +486,12 @@ function rowsFor(level){
     var sub=a[5]==='T'?'Тильда · сайт':a[5]==='R'?'Трафик · '+cl(a[2]):level==='ad'||level==='adset'?cl(a[2]):'';
     return Object.assign(zr(),{name:nm,sub:sub,status:'',act:false,src:a[5],camp:cl(a[2]),set:cl(a[3])})};
   DAYS.forEach(function(d){if(!inR(d))return;
-    (META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!adOk(a[5])||!passA(a,level))return;var k=keyOf(a);var o=map[k]||(map[k]=mk(a));o.spend+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];if(!(d>=ZFROM&&D.az&&D.az[d]))o.fb+=r[5];if(r[1]>0&&/ACTIVE/.test(a[4]))o.act=true;if(level==='ad')o.status=a[4];});
+    (META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!adOk(a[5])||!passA(a,level))return;var k=keyOf(a);var o=map[k]||(map[k]=mk(a));o.spend+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];if(r[1]>0&&/ACTIVE/.test(a[4]))o.act=true;if(level==='ad')o.status=a[4];});
     if(!srcOk('t'))return;
     // заявки amo по объявлениям (с 7.12): {ключ объявления: n}, без объявления — строка «Прочее»
-    if(d>=ZFROM&&D.az&&D.az[d]){var byA={};(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(a&&r[1]>0&&a[5]==='t'&&!NURK.test(a[1]+' '+a[2]+' '+a[3])){var nk=akey(a[1]);(byA[nk]=byA[nk]||[]).push(r[0])}});
-      Object.keys(D.az[d]).forEach(function(k){var z=D.az[d][k],lst=byA[k]||[];if(!lst.length){if(ST.fc||ST.fa)return;var o=map['az|'+k]||(map['az|'+k]=Object.assign(zr(),{name:k==='прочее'?'Прочее — старые кодовые слова и без кодового слова':k,sub:'заявки amo без активного объявления',status:''}));o.fb+=z;return}
+    var ZM=(D.az&&D.az[d])||(D.skv&&D.skv[d]?D.skv[d].reduce(function(m,x){m[x[0]]=(m[x[0]]||0)+(x[1]||0);return m},{}):null);
+    if(ZM){var byA={};(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(a&&r[1]>0&&a[5]==='t'&&!NURK.test(a[1]+' '+a[2]+' '+a[3])){var nk=akey(a[1]);(byA[nk]=byA[nk]||[]).push(r[0])}});
+      Object.keys(ZM).forEach(function(k){var z=ZM[k];if(!z)return;var lst=byA[k]||byA[k.replace(/дубль$/,'')]||[];if(!lst.length){if(ST.fc||ST.fa)return;var o=map['az|'+k]||(map['az|'+k]=Object.assign(zr(),{name:k==='прочее'||k==='репостыидругиекодовыеслова'?'Прочее — репосты, старые кодовые слова, без кодового слова':k,sub:'заявки amo без активного объявления',status:''}));o.fb+=z;return}
         var w=z/lst.length;lst.forEach(function(i){var a=ADS[i];if(!passA(a,level))return;var kk=keyOf(a);var o=map[kk]||(map[kk]=mk(a));o.fb+=w})})}
     var SK=D.skv&&D.skv[d];var SKQ=SK?SK.reduce(function(t,x){return t+(x[3]||0)},0):0; // если в сквозной квалы не заполнены — квалы из amo
     (D.aj[d]||[]).forEach(function(r){var o;if(r[0]===-2){if(ST.fc||ST.fa)return;o=map.__tpl||(map.__tpl=Object.assign(zr(),{name:'Шаблон «Можно узнать подробнее?»',sub:'таргет без кодового слова — РК не определить',status:''}));}
