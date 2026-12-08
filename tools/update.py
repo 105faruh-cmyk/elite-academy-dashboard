@@ -38,6 +38,9 @@ if os.path.exists(P('meta.json')):
         except ValueError: cv = 0
         days[r['date_start']].append([aidx[r['id']], round(sp, 2), int(r.get('impressions') or 0), int(r.get('reach') or 0), int(r.get('clicks') or 0), cv])
     D['meta'].update(days)
+# az.json — заявки amo по объявлениям (с 7.12): {"YYYY-MM-DD":{ключ названия объявления: n, "прочее": n}}
+if os.path.exists(P('az.json')):
+    D.setdefault('az', {}).update(json.load(open(P('az.json'))))
 if os.path.exists(P('skv.json')):
     D.setdefault('skv', {}).update(json.load(open(P('skv.json'))))
 if os.path.exists(P('ssp.json')):
