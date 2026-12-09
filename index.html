@@ -444,7 +444,7 @@ function drawChart(){
 }
 
 /* ---------- table ---------- */
-var COLS_AD=[['name','Название'],['status','Статус'],['spend','Расход'],['impr','Показы'],['reach','Охват'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['fb','Заявки amo'],['cpz','Цена заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['l2q','Лид→Квал'],['cpq','Цена квал.'],['naz','Встречи'],['sale','Продажи']];
+var COLS_AD=[['name','Название'],['status','Статус'],['spend','Расход'],['impr','Показы'],['reach','Охват'],['clicks','Клики'],['ctr','CTR'],['cpc','CPC'],['fb','Заявки amo'],['cpz','Цена заявки'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['l2q','Лид→Квал'],['cpq','Цена квал.'],['naz','Встреча назначена'],['prov','Встреча проведена'],['sale','Продажи']];
 var COLS_DAY=[['name','День'],['spend','Расход'],['impr','Показы'],['clicks','Клики'],['fb','Заявки amo'],['lid','Лиды'],['cpl','Цена лида'],['q','Квал.'],['cpq','Цена квал.'],['sqop','Квалы ОП'],['naz','Назначено'],['prov','Проведено'],['pre','Предоплата'],['sale','Продажи'],['rev','Доход'],['romi','ROMI'],['roas','ROAS']];
 var COLS_SALES=[['date','Дата покупки'],['name','ФИО'],['src','Источник'],['pkg','Пакет'],['sum','Сумма, сом'],['cty','Страна'],['req','Дата заявки'],['cyc','Дней до покупки']];
 function zr(){return {spend:0,impr:0,reach:0,clicks:0,fb:0,zay:0,lid:0,q:0,naz:0,prov:0,pre:0,won:0,sale:0,rev:0,slt:0,sqf:0,sqop:0,lt:0,lo:0,qt:0,qo:0}}
@@ -495,8 +495,9 @@ function rowsFor(level){
         var w=z/lst.length;lst.forEach(function(i){var a=ADS[i];if(!passA(a,level))return;var kk=keyOf(a);var o=map[kk]||(map[kk]=mk(a));o.fb+=w})})}
     var SK=D.skv&&D.skv[d];var SKQ=SK?SK.reduce(function(t,x){return t+(x[3]||0)},0):0; // если в сквозной квалы не заполнены — квалы из amo
     (D.aj[d]||[]).forEach(function(r){var o;if(r[0]===-2){if(ST.fc||ST.fa)return;o=map.__tpl||(map.__tpl=Object.assign(zr(),{name:'Шаблон «Можно узнать подробнее?»',sub:'таргет без кодового слова — РК не определить',status:''}));}
+      else if(r[0]===-3){if(ST.fc||ST.fa)return;o=map.__rep||(map.__rep=Object.assign(zr(),{name:'Репосты постов',sub:'репост без известного РК — РК не определить',status:''}));}
       else if(r[0]>=0){var a=ADS[r[0]];var pa=(PA[d]=PA[d]||{}),e=pa[r[0]]||(pa[r[0]]=[0,0]);if(!SK)e[0]+=r[1];if(!SK||!SKQ)e[1]+=r[2];if(!passA(a,level))return;var k=keyOf(a);o=map[k]||(map[k]=mk(a));}else return;
-      o.naz+=r[3];});
+      o.naz+=r[3];o.prov+=r[4];});
     // лиды и квалы по объявлениям — из «Сквозной аналитики» (как в таблице)
     if(SK){var by={};(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(r[1]>0&&a[5]==='t'){var nk=akey(a[1]);(by[nk]=by[nk]||[]).push(r[0])}});
       SK.forEach(function(s){var lst=by[s[0]]||by[s[0].replace(/дубль$/,'')];lst=(lst||[]).filter(function(i){return !NURK.test(ADS[i][1]+' '+ADS[i][2]+' '+ADS[i][3])});if(!lst.length){return;var o=map['sk|'+s[0]]||(map['sk|'+s[0]]=Object.assign(zr(),{name:s[0]==='безактивногообъявления'?'Без активного объявления':s[0],sub:s[0]==='безактивногообъявления'?'кодовое слово старых РК или постов':'из сквозной, нет в Meta',status:''}));o.lid+=s[2];if(SKQ)o.q+=s[3];return}
@@ -569,7 +570,7 @@ function renderTable(){
     case 'ctr':case 'l2q':case 'roas':case 'q2n':case 'n2p':case 'p2s':return '<td>'+pct(v)+'</td>';
     case 'cac':return '<td>'+usd(v)+'</td>';
     case 'romi':return '<td class="'+(v==null?'':v>=0?'pos':'neg')+'">'+(v==null?'—':(v>0?'+':'')+nf(v*100)+'%')+'</td>';
-    case 'lid':case 'q':case 'naz':case 'sale':case 'slt':case 'sqf':return '<td>'+(v?nf(v,v%1?1:0):'—')+'</td>';
+    case 'lid':case 'q':case 'naz':case 'prov':case 'sale':case 'slt':case 'sqf':return '<td>'+(v?nf(v,v%1?1:0):'—')+'</td>';
     default:return '<td>'+nf(v)+'</td>';}};
   $('tb').innerHTML=rows.map(function(o){return '<tr>'+cols.map(function(c){return cell(c[0],o)}).join('')+'</tr>'}).join('')+
     '<tr class="tot">'+cols.map(function(c){return c[0]==='status'?'<td></td>':cell(c[0],tot)}).join('')+'</tr>';

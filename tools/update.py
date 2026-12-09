@@ -117,7 +117,37 @@ if os.path.exists(P('ag.txt')):
     for d, m in AJ.items():
         D['aj'][d] = [[akeys.get(t, -1) if t != '__tpl' else -2] + [round(x, 2) for x in v] for t, v in m.items()]
 
-D['updated'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+# ag3.txt — только этапы 3–5 (назначено с учётом «Встреча назначена ИИ», проведено, предоплата) для таргета по РК;
+# этапы 1–2 (лиды/квалы) в D['aj'] остаются прежними. Репосты без известного РК → строка -3.
+if os.path.exists(P('ag3.txt')):
+    akeys = {key(a[1]): i for i, a in enumerate(D['ads'])}
+    A3 = collections.defaultdict(lambda: collections.defaultdict(lambda: [0.0] * 6)); miss = collections.Counter()
+    for tok in open(P('ag3.txt')).read().split():
+        mm = re.match(r'(\d\d)(\d)(\d\d)(.+):(\d+)(?:/(\d+))?$', tok)
+        if not mm: continue
+        dd, st, cd, code, n, rv = mm.groups(); st, n, rv = int(st), int(n), float(rv or 0)
+        if st < 3: continue
+        d, c = f'{Y}-{MON}-{dd}', f'{Y}-{MON}-{cd}'
+        tgt = ['__tpl'] if code == 'TPL' else attribute(code, c)
+        if tgt: tgt = [t for t in tgt if t == '__tpl' or t in akeys] or None
+        if not tgt:
+            if 'sharedpost' in code: tgt = ['__rep']
+            else: miss[code] += n; continue
+        w = 1.0 / len(tgt)
+        for t in tgt:
+            A3[d][t][st - 1] += n * w
+            if st == 5: A3[d][t][5] += rv * w
+    idx = lambda t: -2 if t == '__tpl' else -3 if t == '__rep' else akeys[t]
+    for d, m in A3.items():
+        rows = {r[0]: r for r in D['aj'].get(d, [])}
+        for r in rows.values(): r[3] = r[4] = r[5] = r[6] = 0
+        for t, v in m.items():
+            i = idx(t); r = rows.setdefault(i, [i, 0, 0, 0, 0, 0, 0])
+            r[3], r[4], r[5], r[6] = [round(x, 2) for x in v[2:6]]
+        D['aj'][d] = list(rows.values())
+    print('ag3 days', sorted(A3), 'not attributed (без РК):', sum(miss.values()))
+
+D['updated'] =datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
 pt = json.dumps(D, ensure_ascii=False, separators=(',', ':')).encode()
 salt, iv = os.urandom(16), os.urandom(12); k = hashlib.pbkdf2_hmac('sha256', PW, salt, 300000, 32)
 b = lambda x: base64.b64encode(x).decode()
