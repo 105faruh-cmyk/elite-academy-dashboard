@@ -312,7 +312,7 @@ function jday(d){ // [заявки,лиды,квалы,назначено,про
   if(x&&srcOk('o')){var mo=m.o||[0,0,0];if(x[1]!=null)o[1]+=x[1]-(mo[1]||0);if(x[5]!=null)o[2]+=x[5]-(mo[2]||0);}
   if(x&&ST.typ==='all'){if(x[0]!=null||x[1]!=null)o[1]=(x[0]||0)+(x[1]||0);if(x[2]!=null||x[3]!=null)o[2]=(x[2]||0)+(x[3]||0);} // «Все» — лиды и квалы (ОП + AI) как в ССП
   return o;}
-function buyerOk(b){var y=ST.typ;return y==='all'?true:y==='T'?b[2]==='Тильда':y==='t'?(b[1]==='t'&&b[2]!=='Тильда'):y==='o'?b[1]==='o':false}
+function buyerOk(b){var y=ST.typ;return y==='all'?true:y==='T'?b[2]==='Тильда':y==='t'?b[1]==='t':y==='o'?b[1]==='o':false}
 function salesDay(d){var n=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b))n++});return n}
 function revDay(d){var r=0,k=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b)&&b[7]){r+=b[7];k++}});return [r,k]}
 function mday(d){var o={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0},st=0,sT=0;(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!srcOk(a[5]))return;if(a[5]==='T')sT+=r[1];else st+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];if(a[5]==='T')o.fbT+=r[5];else o.fb+=r[5]});
@@ -474,7 +474,7 @@ function rowsFor(level){
   if(level==='sales'){
     return (D.buyers||[]).filter(function(b){return b[3]&&inR(b[3])&&buyerOk(b)}).map(function(b){
       var cyc=b[4]?Math.round((new Date(b[3])-new Date(b[4]))/864e5):null;
-      return {date:b[3],name:b[0]||'',src:(b[2]==='Тильда'?'Тильда':b[1]==='t'?'Таргет':'Органика')+(b[2]&&b[2]!=='Тильда'?' · '+b[2]:''),pkg:b[5],sum:b[7]||null,cty:b[6],req:b[4],cyc:cyc}});
+      return {date:b[3],name:b[0]||'',src:(b[1]==='t'?'Таргет':b[2]==='Тильда'?'Тильда':'Органика')+(b[1]==='t'&&b[2]==='Тильда'?' · через Тильду':'')+(b[2]&&b[2]!=='Тильда'?' · '+b[2]:''),pkg:b[5],sum:b[7]||null,cty:b[6],req:b[4],cyc:cyc}});
   }
   if(level==='day'){
     return DAYS.filter(inR).map(function(d){var o=zr(),m=mday(d),j=jday(d);['spend','impr','reach','clicks'].forEach(function(k){o[k]=m[k]});o.fb=d>=ZFROM?amoZ(d):m.fb+m.fbT;
