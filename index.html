@@ -244,6 +244,7 @@ function prep(){
   Object.keys(D.meta).forEach(function(d){META[d]=(D.meta[d]||[]).slice();all[d]=1});
   Object.keys(D.tmeta||{}).forEach(function(d){META[d]=(META[d]||[]).concat(D.tmeta[d].map(function(r){return [r[0]+off].concat(r.slice(1))}));all[d]=1});
   Object.keys(D.j).forEach(function(d){if(d>='2026-10-22')all[d]=1});
+  Object.keys(D.ssp||{}).forEach(function(d){if(d>='2026-10-22')all[d]=1});
   // средний чек — по ССП за все дни, где есть продажи
   var s=0,r=0;Object.keys(D.ssp||{}).forEach(function(d){var x=D.ssp[d];if(x&&x[7]){s+=x[7];r+=x[8]||0}});AVG_KGS=s?r/s:(D.avg_check_kgs||0);
   TODAY_PREV=TODAY;DAYS=Object.keys(all).sort();TODAY=DAYS[DAYS.length-1];
