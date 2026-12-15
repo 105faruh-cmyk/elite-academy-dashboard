@@ -31,6 +31,7 @@ if os.path.exists(P('meta.json')):
             aidx[r['id']] = len(D['ads']); D['ads'].append([r['id'], short(r['name']) or r['name'], r.get('campaign_name', ''), r.get('adset_name', ''), r.get('effective_status', '')])
         else:
             D['ads'][aidx[r['id']]][4] = r.get('effective_status', D['ads'][aidx[r['id']]][4])
+            if r.get('campaign_name'): D['ads'][aidx[r['id']]][2] = r['campaign_name']
         sp = float((r.get('amount_spent') or {}).get('value') or 0)
         cv = r.get('actions:onsite_conversion.messaging_conversation_started_7d')
         if isinstance(cv, dict): cv = (cv.get('values') or [{}])[0].get('value', 0)
