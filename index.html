@@ -314,7 +314,7 @@ function jday(d){ // [заявки,лиды,квалы,назначено,про
   if(x&&ST.typ==='all'){if(x[0]!=null||x[1]!=null)o[1]=(x[0]||0)+(x[1]||0);if(x[2]!=null||x[3]!=null)o[2]=(x[2]||0)+(x[3]||0);} // «Все» — лиды и квалы (ОП + AI) как в ССП
   return o;}
 function buyerOk(b){var y=ST.typ;return y==='all'?true:y==='T'?b[2]==='Тильда':y==='t'?b[1]==='t':y==='o'?b[1]==='o':false}
-function salesDay(d){var n=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b))n++});return n}
+function salesDay(d){if(ST.typ==='all'&&D.ssp&&D.ssp[d]&&D.ssp[d][7]!=null)return D.ssp[d][7];var n=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b))n++});return n}
 function revDay(d){var r=0,k=0;(D.buyers||[]).forEach(function(b){if(b[3]===d&&buyerOk(b)&&b[7]){r+=b[7];k++}});return [r,k]}
 function mday(d){var o={spend:0,impr:0,reach:0,clicks:0,fb:0,fbT:0},st=0,sT=0;(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(!a||!srcOk(a[5]))return;if(a[5]==='T')sT+=r[1];else st+=r[1];o.impr+=r[2];o.reach+=r[3];o.clicks+=r[4];if(a[5]==='T')o.fbT+=r[5];else o.fb+=r[5]});
   // расход таргета — из ССП («Затраты на рекламу»), Тильда — из кабинета FB
