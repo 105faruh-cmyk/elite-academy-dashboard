@@ -504,7 +504,7 @@ function rowsFor(level){
       o.naz+=r[3];o.prov+=r[4];});
     // лиды и квалы по объявлениям — из «Сквозной аналитики» (как в таблице)
     if(SK){var by={};(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(r[1]>0&&a[5]==='t'){var nk=akey(a[1]);(by[nk]=by[nk]||[]).push(r[0])}});
-      SK.forEach(function(s){var lst=by[s[0]]||by[s[0].replace(/дубль$/,'')];lst=(lst||[]).filter(function(i){return !NURK.test(ADS[i][1]+' '+ADS[i][2]+' '+ADS[i][3])});if(!lst.length){return;var o=map['sk|'+s[0]]||(map['sk|'+s[0]]=Object.assign(zr(),{name:s[0]==='безактивногообъявления'?'Без активного объявления':s[0],sub:s[0]==='безактивногообъявления'?'кодовое слово старых РК или постов':'из сквозной, нет в Meta',status:''}));o.lid+=s[2];if(SKQ)o.q+=s[3];return}
+      SK.forEach(function(s){var lst=by[s[0]]||by[s[0].replace(/дубль$/,'')];lst=(lst||[]).filter(function(i){return !NURK.test(ADS[i][1]+' '+ADS[i][2]+' '+ADS[i][3])});if(!lst.length){if(d<'2026-12-15'||ST.fc||ST.fa)return;var o=map['sk|'+s[0]]||(map['sk|'+s[0]]=Object.assign(zr(),{name:s[0]==='безактивногообъявления'?'Без активного объявления':s[0],sub:s[0]==='безактивногообъявления'?'кодовое слово старых РК или постов':'из сквозной, нет в Meta',status:''}));o.lid+=s[2];if(SKQ)o.q+=s[3];return}
         var w=1/lst.length;lst.forEach(function(i){var pa=(PA[d]=PA[d]||{}),e=pa[i]||(pa[i]=[0,0]);e[0]+=s[2]*w;if(SKQ)e[1]+=s[3]*w;});});}
   });
   // лиды и квалы по объявлениям сводим к ССП (лиды таргет / квалы таргет за день): пропорционально,
@@ -521,7 +521,7 @@ function rowsFor(level){
     if(!srcOk('t')&&!srcOk('T'))return;var pa=PA[d]||{},x=(D.ssp&&D.ssp[d])||null;
     var ids=Object.keys(pa).map(Number).filter(function(i){var a=ADS[i];return a&&a[5]!=='R'&&!NURK.test(a[1]+' '+a[2]+' '+a[3])});
     var put=function(i,l,q){var a=ADS[i];if(!passA(a,level)||!adOk(a[5]))return;var k=keyOf(a),o=map[k]||(map[k]=mk(a));o.lid+=l;o.q+=q};
-    if(!scale||!x){ids.forEach(function(i){put(i,pa[i][0],pa[i][1])});return}
+    if(!scale||!x||(D.skv&&D.skv[d]&&d>='2026-12-15')){ids.forEach(function(i){put(i,pa[i][0],pa[i][1])});return}
     var TL=x[0]||0,TQ=x[4]||0,sl=0,sq=0;ids.forEach(function(i){sl+=pa[i][0];sq+=pa[i][1]});
     var sp={},ssum=0;(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(r[1]>0&&a&&(a[5]==='t'||a[5]==='T')&&!NURK.test(a[1]+' '+a[2]+' '+a[3])){sp[r[0]]=(sp[r[0]]||0)+r[1];ssum+=r[1]}});
     var wl={},wq={};
