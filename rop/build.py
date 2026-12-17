@@ -4,6 +4,8 @@ import base64, collections, datetime as dt, hashlib, json, os, sys, time, urllib
 
 PIPE = 9612890
 LEAD, AI, NEW, WON, LOST = 80021038, 89992782, 76732734, 142, 143
+HELD = 76732878                              # «консультация проведена»
+AFTER = {HELD, 76732882, 76732886}           # она же, активный дожим, предоплата
 TZ = 6 * 3600
 WORK = (10, 20)      # рабочие часы, Бишкек; воскресенье выходной
 WINDOW = 31          # сколько дней истории
@@ -40,7 +42,7 @@ class Amo:
                     return None if r.status == 204 else json.load(r)
             except urllib.error.HTTPError as e:
                 if e.code == 401:
-                    sys.exit('amoCRM не принял токен (401): проверьте секрет AMO_TOKEN')
+                    sys.exit('::error::amoCRM не принял токен (401): проверьте секрет AMO_TOKEN')
                 if e.code not in (429, 500, 502, 503, 504) or n == 5:
                     raise
                 time.sleep(2 ** n)
@@ -61,6 +63,24 @@ class Amo:
             page += 1
 
 
+def closed_after(moves):
+    """Сделки, закрытые после проведённой консультации: {id: (время, этап)}. Открытые заново не считаются."""
+    held, last = set(), {}
+    for e in sorted(moves, key=lambda e: e['created_at']):
+        b, a = ((e.get(k) or [{}])[0].get('lead_status', {}) for k in ('value_before', 'value_after'))
+        if a.get('pipeline_id', PIPE) != PIPE:
+            continue
+        i = e['entity_id']
+        if b.get('id') in AFTER or a.get('id') == HELD:
+            held.add(i)
+        if a.get('id') in (WON, LOST):
+            if i in held:
+                last[i] = (e['created_at'], a['id'])
+        else:
+            last.pop(i, None)
+    return last
+
+
 def fetch(a, now):
     since = int(now - WINDOW * DAY)
     calls = []
@@ -77,11 +97,16 @@ def fetch(a, now):
                                                  'filter[statuses][0][status_id]': s})
     ev = lambda t, frm: a.all('events', 'events', 100, **{'filter[type]': t, 'filter[created_at][from]': frm})
     chat_from = int(now - CHAT_DAYS * DAY)
+    moves = ev('lead_status_changed', since)
+    ids, owners = list(closed_after(moves)), {}
+    for n in range(0, len(ids), 50):
+        for l in a.all('leads', 'leads', **{f'filter[id][{k}]': i for k, i in enumerate(ids[n:n + 50])}):
+            owners[l['id']] = l['responsible_user_id']
     return dict(
-        users={u['id']: u['name'] for u in a.all('users', 'users')}, stages=stages, calls=calls, active=active,
+        owners=owners, users={u['id']: u['name'] for u in a.all('users', 'users')}, stages=stages, calls=calls, active=active,
         new=a.all('leads', 'leads', **{'with': 'contacts', 'filter[pipeline_id]': PIPE, 'filter[created_at][from]': since}),
         tasks=a.all('tasks', 'tasks', **{'filter[is_completed]': 0, 'filter[entity_type]': 'leads'}),
-        moves=ev('lead_status_changed', since),
+        moves=moves,
         chat=[(e['created_at'], e['entity_id'], e['type'] == 'incoming_chat_message')
               for t in ('incoming_chat_message', 'outgoing_chat_message') for e in ev(t, chat_from)
               if e['entity_type'] == 'lead'])
@@ -161,7 +186,8 @@ def compute(r, now):
             l = pool[i]
             problems.append([i, l['responsible_user_id'], l['status_id'], round((now - t) / 3600),
                              'c' + 'o' * (i in late) + 'x' * (i not in has)])
-    return dict(v=1, updated=int(now), work=WORK, mgr=r['users'], stages=r['stages'], days=dict(days), speed=speed,
+    closed = [[day(t), r['owners'].get(i, 0), int(st == WON), i] for i, (t, st) in closed_after(r['moves']).items()]
+    return dict(v=1, closed=sorted(closed, reverse=True), updated=int(now), work=WORK, mgr=r['users'], stages=r['stages'], days=dict(days), speed=speed,
                 calls=[[d, m, *v] for (d, m), v in sorted(calls.items())], deals=dict(deals),
                 problems=sorted(problems, key=lambda p: -p[3]), listen=sorted(listen, key=lambda c: -c[2])[:300])
 
@@ -177,9 +203,9 @@ def encrypt(obj, password):
 if __name__ == '__main__':
     pw = os.environ.get('ROP_PASSWORD', '')
     if len(pw) < 12:
-        sys.exit('ROP_PASSWORD: нужен пароль от 12 символов — зашифрованный файл лежит в открытом доступе')
+        sys.exit('::error::ROP_PASSWORD: нужен пароль от 12 символов — зашифрованный файл лежит в открытом доступе')
     if not os.environ.get('AMO_TOKEN'):
-        sys.exit('Не задан секрет AMO_TOKEN')
+        sys.exit('::error::Не задан секрет AMO_TOKEN')
     now = time.time()
     data = compute(fetch(Amo(os.environ.get('AMO_DOMAIN', 'eliteacademykg.amocrm.ru'), os.environ['AMO_TOKEN'].strip()), now), now)
     data['trigger'] = os.environ.get('ROP_TRIGGER', '').strip()   # ключ кнопки «Обновить»: умеет только запускать Actions этого репозитория

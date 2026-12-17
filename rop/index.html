@@ -16,6 +16,7 @@ h1{font-size:36px;font-weight:800;margin:2px 0 0;letter-spacing:-.02em;line-heig
 .chips button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:600}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.rng{display:flex;gap:6px;align-items:center}.rng input{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;min-width:0}.rng.on input{border-color:var(--blue)}.in{gap:28px;align-items:start}details{margin-top:14px}summary{cursor:pointer;color:var(--blue);font-weight:600;padding:6px 0}
 .act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rfw{display:flex;gap:10px;align-items:center}#rf{border:0;background:var(--blue);color:#fff;border-radius:10px;padding:9px 18px;font-weight:600;cursor:pointer}#rf:disabled{opacity:.55;cursor:default}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
 section{margin-top:14px}
@@ -27,7 +28,7 @@ section{margin-top:14px}
 .cols{display:flex;align-items:flex-end;gap:8px;height:150px;border-bottom:1px solid var(--line)}
 .cols div{flex:1;max-width:56px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;min-width:0;gap:4px}
 .cols s{display:block;width:100%;background:#c7d7fb;border-radius:4px 4px 0 0;position:relative}.cols s i{position:absolute;left:0;right:0;bottom:0;background:var(--blue);border-radius:4px 4px 0 0}
-.xl{display:flex;gap:8px;font-size:12px;color:var(--mut);margin-top:6px}.xl span{flex:1;max-width:56px;text-align:center;min-width:0}
+.xl{display:flex;gap:8px;font-size:12px;color:var(--mut);margin-top:6px}.xl span{flex:1;max-width:56px;text-align:center;min-width:0;white-space:nowrap}
 .leg{display:flex;gap:16px;font-size:12px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 .sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th{font-size:12px;font-weight:600;color:var(--mut);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:bottom}
@@ -44,10 +45,11 @@ a{color:var(--blue)}select{border:1px solid var(--line);background:#fff;border-r
 </style></head><body>
 <form id="gate" class="card" hidden><h1>Дашборд РОПа</h1><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password" required><button>Открыть</button><p id="err" role="alert"></p></form>
 <main class="wrap" id="app" hidden>
-<header><div><div class="brand">Elite Academy</div><h1>Дашборд РОПа</h1><div class="mut" id="upd"></div></div><div class="act"><div class="chips" id="per" role="group" aria-label="Период"></div><div class="rfw"><button type="button" id="rf" hidden>Обновить</button><span class="mut" id="rfs" role="status"></span></div></div></header>
+<header><div><div class="brand">Elite Academy</div><h1>Дашборд РОПа</h1><div class="mut" id="upd"></div></div><div class="act"><div class="chips" id="per" role="group" aria-label="Период"></div><div class="rng"><input type="date" id="d1" aria-label="С даты"><span>–</span><input type="date" id="d2" aria-label="По дату"></div><div class="rfw"><button type="button" id="rf" hidden>Обновить</button><span class="mut" id="rfs" role="status"></span></div></div></header>
 <div class="kpi" id="kpi"></div>
 <section class="two"><div class="card"><div class="hd"><div><h2>Через сколько звоним</h2><div class="mut">Рабочее время от заявки до первого звонка</div></div></div><div id="dist"></div></div>
 <div class="card"><div class="hd"><div><h2>Передано и обзвонено</h2><div class="mut">По дню перехода в «Лиды» или «Встреча назначена ИИ»</div></div><div class="leg"><span><i style="background:#2563eb"></i>позвонили</span><span><i style="background:#c7d7fb"></i>передано</span></div></div><div id="cols"></div></div></section>
+<section class="card"><div class="hd"><div><h2>Закрыто после консультации</h2><div class="mut" id="cs"></div></div><div class="leg"><span><i style="background:#2563eb"></i>успешно</span><span><i style="background:#c7d7fb"></i>не реализовано</span></div></div><div class="two in"><div id="cc"></div><div class="sc" id="cm"></div></div><details><summary>Список сделок</summary><div class="sc" id="cl"></div></details></section>
 <section class="card"><div class="hd"><div><h2>Менеджеры: скорость и звонки</h2><div class="mut">Скорость записана на того, кто позвонил первым. Звонки с личных телефонов мимо Beeline сюда не попадают</div></div></div><div class="sc" id="mt"></div></section>
 <section class="card"><div class="hd"><div><h2>Менеджеры: сделки в работе</h2><div class="mut">На момент обновления, период не влияет. Без этапов «Заявки», «Успешно», «Закрыто»</div></div><div class="chips" id="age" role="group" aria-label="Возраст сделок"></div></div><div class="sc" id="dt"></div></section>
 <section class="card"><div class="hd"><div><h2>Что разобрать сейчас</h2><div class="mut" id="pn"></div></div><div class="chips"><select id="fm" aria-label="Менеджер"></select><select id="ff" aria-label="Проблема"></select></div></div><div class="sc" id="pt"></div><button class="more" id="more">Показать ещё</button></section>
@@ -66,14 +68,14 @@ function dur(m){if(m==null)return '—';m=Math.round(m);if(m<60)return m+' ми�
 function pct(a,b){return b?Math.round(a/b*100)+'%':'—'}
 function iso(t){return new Date(t*1000+216e5).toISOString().slice(0,10)}
 function dm(d){return d.slice(8)+'.'+d.slice(5,7)}
-function range(){var t=D.updated,a=iso(t),b=a;if(S.p==='y')a=b=iso(t-86400);else if(S.p!=='0')a=iso(t-86400*(+S.p-1));return[a,b]}
+function range(){var t=D.updated,a=iso(t),b=a;if(S.p==='c')return[S.a,S.b];if(S.p==='m')return[a.slice(0,8)+'01',b];if(S.p==='y')a=b=iso(t-86400);else if(S.p!=='0')a=iso(t-86400*(+S.p-1));return[a,b]}
 function sum(rows,i){return rows.reduce(function(s,r){return s+r[i]},0)}
 function table(h,rows,left){return '<table><thead><tr>'+h.map(function(x,i){return '<th'+(left&&left.indexOf(i)>=0?' class="l"':'')+'>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+(rows.length?rows.map(function(r){return '<tr>'+r.map(function(x,i){return '<td'+(left&&left.indexOf(i)>=0?' class="l"':'')+'>'+x+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="'+h.length+'" class="mut">За этот период данных нет</td></tr>')+'</tbody></table>'}
 function chips(el,list,key){$(el).innerHTML=list.map(function(x){return '<button type="button" data-v="'+x[0]+'" aria-pressed="'+(String(S[key])===String(x[0]))+'">'+x[1]+'</button>'}).join('');$(el).onclick=function(e){var b=e.target.closest('button');if(b){S[key]=b.dataset.v;draw()}}}
 function draw(){
  var R=range(),inn=function(d){return d>=R[0]&&d<=R[1]},sp=D.speed.filter(function(r){return inn(r[0])}),ca=D.calls.filter(function(r){return inn(r[0])});
  var ds=Object.keys(D.days).filter(inn).sort(),dd=ds.map(function(d){return D.days[d]}),cr=sum(dd,0),ha=sum(dd,1),hc=sum(dd,2);
- chips('per',[['0','Сегодня'],['y','Вчера'],['7','7 дней'],['30','30 дней']],'p');chips('age',[['0','Новые, до 30 дней'],['4','Старая база']],'age');
+ chips('per',[['0','Сегодня'],['y','Вчера'],['3','3 дня'],['7','7 дней'],['m','Этот месяц'],['30','30 дней']],'p');chips('age',[['0','Новые, до 30 дней'],['4','Старая база']],'age');
  var w=sp.map(function(r){return r[3]}),fr=Object.values(D.deals);
  var nc=D.problems.filter(function(p){return p[4].indexOf('c')>=0}).length;
  $('kpi').innerHTML=[['Заявок поступило',num(cr),'передано в работу '+num(ha)],['Обзвонили',pct(hc,ha),num(hc)+' из '+num(ha)+' переданных'],['До первого звонка',dur(med(w)),'рабочего времени, а с ночами '+dur(med(sp.map(function(r){return r[2]})))],['Ждут звонка сейчас',num(nc),'открытых сделок'],['Просрочены задачи',num(sum(fr,1)),'новых сделок, в старой базе '+num(sum(fr,5))]].map(function(k){return '<div class="card"><div class="lbl">'+k[0]+'</div><div class="big">'+k[1]+'</div><div class="mut">'+k[2]+'</div></div>'}).join('');
@@ -81,6 +83,14 @@ function draw(){
  $('dist').innerHTML=B.map(function(b){return '<div class="br" title="'+b[0]+': '+b[1]+' заявок"><span>'+b[0]+'</span><i style="width:'+b[1]/mx*100+'%"></i><span>'+b[1]+' <span class="mut">'+pct(b[1],w.length)+'</span></span></div>'}).join('');
  var m2=Math.max.apply(0,dd.map(function(x){return x[1]}).concat(1)),many=ds.length>12;
  $('cols').innerHTML='<div class="cols">'+ds.map(function(d,i){var x=dd[i];return '<div title="'+dm(d)+': передано '+x[1]+', позвонили '+x[2]+'">'+(many?'':x[2]+'/'+x[1])+'<s style="height:'+x[1]/m2*115+'px"><i style="height:'+(x[1]?x[2]/x[1]*100:0)+'%"></i></s></div>'}).join('')+'</div><div class="xl">'+ds.map(function(d,i){return '<span>'+(many&&i%5?'':dm(d))+'</span>'}).join('')+'</div>';
+ $('d1').value=R[0];$('d2').value=R[1];document.querySelector('.rng').className='rng'+(S.p==='c'?' on':'');
+ var cl=(D.closed||[]).filter(function(r){return inn(r[0])}),won=sum(cl,2),cd=[],x0=new Date(R[0]+'T00:00Z'),x1=new Date(R[1]+'T00:00Z');for(;x0<=x1;x0=new Date(+x0+864e5))cd.push(x0.toISOString().slice(0,10));
+ $('cs').textContent='Всего '+num(cl.length)+': успешно '+num(won)+', не реализовано '+num(cl.length-won)+'. По дню закрытия, только сделки, которые прошли «консультация проведена»';
+ var cv=cd.map(function(d){var a=cl.filter(function(r){return r[0]===d});return[a.length,sum(a,2)]}),m3=Math.max.apply(0,cv.map(function(v){return v[0]}).concat(1)),cmany=cd.length>12;
+ $('cc').innerHTML='<div class="cols">'+cd.map(function(d,i){var v=cv[i];return '<div title="'+dm(d)+': закрыто '+v[0]+', из них успешно '+v[1]+'">'+(v[0]||'')+'<s style="height:'+v[0]/m3*115+'px"><i style="height:'+(v[0]?v[1]/v[0]*100:0)+'%"></i></s></div>'}).join('')+'</div><div class="xl">'+cd.map(function(d,i){return '<span>'+(cmany&&i%5?'':dm(d))+'</span>'}).join('')+'</div>';
+ var cg={};cl.forEach(function(r){var g=cg[r[1]]=cg[r[1]]||[0,0];g[0]++;g[1]+=r[2]});
+ $('cm').innerHTML=table(['Ответственный','Закрыто','Успешно','Не реализовано'],Object.keys(cg).sort(function(a,b){return cg[b][0]-cg[a][0]}).map(function(i){return[nm(i),cg[i][0],cg[i][1],cg[i][0]-cg[i][1]]}));
+ $('cl').innerHTML=table(['Сделка','Дата','Ответственный','Итог'],cl.map(function(r){return['<a target="_blank" rel="noopener" href="'+AMO+'leads/detail/'+r[3]+'">'+r[3]+'</a>',dm(r[0]),nm(r[1]),r[2]?'Успешно':'Не реализовано']}),[1,2,3]);
  var ids={};sp.forEach(function(r){ids[r[1]]=1});ca.forEach(function(r){ids[r[1]]=1});
  var M=Object.keys(ids).map(function(i){var a=sp.filter(function(r){return r[1]==i}),c=ca.filter(function(r){return r[1]==i}),v=a.map(function(r){return r[3]});return{i:i,n:a.length,w:med(v),r:med(a.map(function(r){return r[2]})),h:v.filter(function(x){return x<=60}).length,c:[2,3,4,5,6,7].map(function(k){return sum(c,k)})}}).sort(function(a,b){return b.c[0]-a.c[0]});
  $('mt').innerHTML=table(['Менеджер','Первых звонков','До звонка, раб. время','До звонка, всего','В течение часа','Исходящих','Дозвон','Разговоры','Дольше минуты','Пропущено входящих'],M.map(function(m){return[nm(m.i),m.n,dur(m.w),dur(m.r),pct(m.h,m.n),m.c[0],pct(m.c[1],m.c[0]),m.c[4]?dur(m.c[4]/60):'—',m.c[5],m.c[2]?m.c[2]-m.c[3]+' из '+m.c[2]:'—']}));
@@ -97,6 +107,7 @@ function start(d){D=d;S.m='';S.f='';$('rf').hidden=!d.trigger;$('gate').hidden=t
  $('upd').textContent='Обновлено '+dm(u.slice(0,10))+' в '+u.slice(11,16)+'. Рабочее время: Пн–Сб, '+d.work[0]+':00–'+d.work[1]+':00'+(d.note?'. '+d.note:'');
  var ms={};d.problems.forEach(function(p){ms[p[1]]=1});$('fm').innerHTML='<option value="">Все менеджеры</option>'+Object.keys(ms).map(function(i){return '<option value="'+i+'">'+nm(i)+'</option>'}).join('');
  $('ff').innerHTML='<option value="">Все проблемы</option>'+Object.keys(F).filter(function(f){return d.problems.some(function(p){return p[4].indexOf(f)>=0})}).map(function(f){return '<option value="'+f+'">'+F[f][0]+'</option>'}).join('');
+ var lo=iso(d.updated-31*86400),hi=iso(d.updated);['d1','d2'].forEach(function(k){$(k).min=lo;$(k).max=hi;$(k).onchange=function(){var a=$('d1').value||lo,b=$('d2').value||hi;if(a>b){if(k==='d1')b=a;else a=b}S.p='c';S.a=a;S.b=b;draw()}});
  $('fm').onchange=function(){S.m=this.value;S.n=25;draw()};$('ff').onchange=function(){S.f=this.value;S.n=25;draw()};$('more').onclick=function(){S.n+=50;draw()};draw()}
 function b64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
 // API отдаёт файл без пятиминутного кэша; если лимит исчерпан, берём обычную ссылку

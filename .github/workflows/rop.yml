@@ -16,11 +16,11 @@ jobs:
       - if: env.READY != 'true'
         run: echo "::warning::Не заданы секреты AMO_TOKEN и ROP_PASSWORD, обновление пропущено"
       - if: env.READY == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - if: env.READY == 'true'
         run: pip install -q cryptography
       - if: env.READY == 'true'
-        run: python rop/build.py
+        run: python rop/build.py 2>&1
         env:
           AMO_TOKEN: ${{ secrets.AMO_TOKEN }}
           ROP_PASSWORD: ${{ secrets.ROP_PASSWORD }}
