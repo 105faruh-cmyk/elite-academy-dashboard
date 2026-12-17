@@ -1,0 +1,28 @@
+name: Дашборд РОПа
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4-15 * * *'   # каждый час, 10:17–21:17 по Бишкеку
+permissions:
+  contents: write
+concurrency: rop
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q cryptography
+      - run: python rop/build.py
+        env:
+          AMO_TOKEN: ${{ secrets.AMO_TOKEN }}
+          ROP_PASSWORD: ${{ secrets.ROP_PASSWORD }}
+          ROP_TRIGGER: ${{ secrets.ROP_TRIGGER }}
+          OUT: /tmp/rop.enc.json
+      # отдельная ветка из одного коммита: main не засоряется
+      - run: |
+          git switch --orphan rop-data
+          cp /tmp/rop.enc.json .
+          git add rop.enc.json
+          git -c user.name=rop-bot -c user.email=rop-bot@users.noreply.github.com commit -qm "Данные дашборда РОПа"
+          git push -qf origin rop-data
