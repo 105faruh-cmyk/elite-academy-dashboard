@@ -10,17 +10,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      READY: ${{ secrets.AMO_TOKEN != '' && secrets.ROP_PASSWORD != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - run: pip install -q cryptography
-      - run: python rop/build.py
+      - if: env.READY != 'true'
+        run: echo "::warning::Не заданы секреты AMO_TOKEN и ROP_PASSWORD, обновление пропущено"
+      - if: env.READY == 'true'
+        uses: actions/checkout@v4
+      - if: env.READY == 'true'
+        run: pip install -q cryptography
+      - if: env.READY == 'true'
+        run: python rop/build.py
         env:
           AMO_TOKEN: ${{ secrets.AMO_TOKEN }}
           ROP_PASSWORD: ${{ secrets.ROP_PASSWORD }}
           ROP_TRIGGER: ${{ secrets.ROP_TRIGGER }}
           OUT: /tmp/rop.enc.json
       # отдельная ветка из одного коммита: main не засоряется
-      - run: |
+      - if: env.READY == 'true'
+        run: |
           git switch --orphan rop-data
           cp /tmp/rop.enc.json .
           git add rop.enc.json
