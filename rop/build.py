@@ -1,6 +1,6 @@
 """Дашборд РОПа: читает amoCRM по токену (только GET) и пишет зашифрованный rop.enc.json.
 Переменные: AMO_TOKEN, ROP_PASSWORD (секреты GitHub), AMO_DOMAIN, OUT."""
-import base64, collections, datetime as dt, hashlib, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, collections, concurrent.futures as cf, datetime as dt, hashlib, json, os, sys, threading, time, urllib.error, urllib.parse, urllib.request
 
 PIPE = 9612890
 LEAD, AI, NEW, WON, LOST = 80021038, 89992782, 76732734, 142, 143
@@ -31,11 +31,19 @@ def work_minutes(a, b):
 class Amo:
     def __init__(self, domain, token):
         self.base, self.token = f'https://{domain}/api/v4/', token
+        self.lock, self.next, self.pool = threading.Lock(), 0.0, cf.ThreadPoolExecutor(8)
+
+    def slot(self):
+        """Не чаще 6 запросов в секунду на все потоки (лимит amoCRM — 7)."""
+        with self.lock:
+            t = max(time.monotonic(), self.next)
+            self.next = t + 0.17
+        time.sleep(max(0, t - time.monotonic()))
 
     def get(self, path, params):
         url = self.base + path + '?' + urllib.parse.urlencode(params)
         for n in range(6):
-            time.sleep(0.16)        # лимит amoCRM — 7 запросов в секунду
+            self.slot()
             try:
                 rq = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + self.token})
                 with urllib.request.urlopen(rq, timeout=60) as r:
@@ -52,15 +60,16 @@ class Amo:
                 time.sleep(2 ** n)
 
     def all(self, path, key, limit=250, **params):
-        out, page = [], 1
-        while True:
-            j = self.get(path, {**params, 'limit': limit, 'page': page})
-            if not j:
-                return out
-            out += j['_embedded'][key]
-            if 'next' not in j.get('_links', {}):
-                return out
-            page += 1
+        out, page, wave = [], 1, 1
+        while True:                 # страницы берём пачками: 1, 2, 4, 8, 8…
+            res = list(self.pool.map(lambda n: self.get(path, {**params, 'limit': limit, 'page': n}), range(page, page + wave)))
+            for j in res:
+                if not j:
+                    return out
+                out += j['_embedded'][key]
+                if 'next' not in j.get('_links', {}):
+                    return out
+            page, wave = page + wave, min(8, wave * 2)
 
 
 def closed_after(moves):
