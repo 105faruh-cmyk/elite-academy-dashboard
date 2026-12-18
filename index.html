@@ -524,7 +524,7 @@ function ctyx(o){o.q2n=o.q?o.naz/o.q:null;o.n2p=o.naz?o.prov/o.naz:null;o.p2s=o.
 function finish(o){o.cpm=o.impr?o.spend/o.impr*1000:null;o.cpr=o.res?o.spend/o.res:null;o.pay=o.spend&&o.rev?o.rev/o.spend:(o.spend&&o.sale===0?0:null);o.avgc=o.sale&&o.rev?o.rev*FX/o.sale:null;o.ctr=o.impr?o.clicks/o.impr:null;o.cpc=o.clicks?o.spend/o.clicks:null;o.cpz=o.fb?o.spend/o.fb:null;o.cpl=o.lid?o.spend/o.lid:null;
   o.l2q=o.lid?o.q/o.lid:null;o.cpq=o.q?o.spend/o.q:null;o.romi=o.spend?(o.rev-o.spend)/o.spend:null;o.roas=o.spend?o.rev/o.spend:null;return o}
 var NRL={'сшакодовыесловабезрк':'США — кодовые слова без активного РК','италияfoundationкодовыесловабезрк':'Италия / Foundation — кодовые слова без активного РК','безактивногообъявления':'Без активного объявления — репосты и старые кодовые слова','прочее':'Прочее — репосты, старые кодовые слова, без кодового слова','репостыидругиекодовыеслова':'Прочее — репосты, старые кодовые слова, без кодового слова','заявкиссайтатильда':'Заявки с сайта (Тильда)'};
-function nrRow(map,k){var key='nr|'+(NRL[k]||k);return map[key]||(map[key]=Object.assign(zr(),{name:NRL[k]||k,sub:NRL[k]?'лиды есть, а объявления с расходом нет — РК не определить':'кодовое слово объявления, которое сейчас не крутится',status:''}))}
+function nrRow(map,k){var key='nr|'+(NRL[k]||k);return map[key]||(map[key]=Object.assign(zr(),{name:NRL[k]||k,sub:NRL[k]?'лиды есть, а объявления с расходом нет — РК не определить':'кодовое слово объявления, которое сейчас не крутится',status:'',_nr:1}))}
 function akey(n){return (n||'').replace(/^\s*"[^"]*"\s*/,'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-яё0-9]/g,'')}
 function rowsFor(level){
   if(level==='cty')return ctyRows();
@@ -553,8 +553,8 @@ function rowsFor(level){
       Object.keys(ZM).forEach(function(k){var z=ZM[k];if(!z)return;var lst=byA[k]||byA[k.replace(/дубль$/,'')]||[];if(!lst.length){if(ST.fc||ST.fa)return;var o=nrRow(map,k);o.fb+=z;return}
         var w=z/lst.length;lst.forEach(function(i){var a=ADS[i];if(!passA(a,level))return;var kk=keyOf(a);var o=map[kk]||(map[kk]=mk(a));o.fb+=w})})}
     var SK=D.skv&&D.skv[d];var SKQ=SK?SK.reduce(function(t,x){return t+(x[3]||0)},0):0; // если в сквозной квалы не заполнены — квалы из amo
-    (D.aj[d]||[]).forEach(function(r){var o;if(r[0]===-2){if(ST.fc||ST.fa)return;o=map.__tpl||(map.__tpl=Object.assign(zr(),{name:'Шаблон «Можно узнать подробнее?»',sub:'таргет без кодового слова — РК не определить',status:''}));}
-      else if(r[0]===-3){if(ST.fc||ST.fa)return;o=map.__rep||(map.__rep=Object.assign(zr(),{name:'Репосты постов',sub:'репост без известного РК — РК не определить',status:''}));}
+    (D.aj[d]||[]).forEach(function(r){var o;if(r[0]===-2){if(ST.fc||ST.fa)return;o=map.__tpl||(map.__tpl=Object.assign(zr(),{name:'Шаблон «Можно узнать подробнее?»',sub:'таргет без кодового слова — РК не определить',status:'',_nr:1}));}
+      else if(r[0]===-3){if(ST.fc||ST.fa)return;o=map.__rep||(map.__rep=Object.assign(zr(),{name:'Репосты постов',sub:'репост без известного РК — РК не определить',status:'',_nr:1}));}
       else if(r[0]>=0){var a=ADS[r[0]];var pa=(PA[d]=PA[d]||{}),e=pa[r[0]]||(pa[r[0]]=[0,0]);if(!SK)e[0]+=r[1];if(!SK||!SKQ)e[1]+=r[2];if(!passA(a,level))return;var k=keyOf(a);o=map[k]||(map[k]=mk(a));}else return;
       o.naz+=r[3];o.prov+=r[4];});
     // лиды и квалы по объявлениям — из «Сквозной аналитики» (как в таблице)
@@ -626,7 +626,7 @@ function renderTable(){
     var T=Math.round(rows.reduce(function(t,o){return t+(o[f]||0)},0)),fl=rows.map(function(o){return Math.floor(o[f]||0)}),r=T-fl.reduce(function(t,x){return t+x},0);
     rows.map(function(o,i){return [i,(o[f]||0)-fl[i]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,Math.max(0,r)).forEach(function(p){fl[p[0]]++});
     rows.forEach(function(o,i){o[f]=fl[i]});rows.forEach(finish);});
-  var tot=zr();rows.forEach(function(o){Object.keys(tot).forEach(function(f){tot[f]+=o[f]||0})});tot.name='Итого';finish(tot);if(ST.level==='cty'){tot.cpl=tot.spend&&tot.lt?tot.spend/tot.lt:null;tot.cpq=tot.spend&&tot.qt?tot.spend/tot.qt:null;ctyx(tot);}
+  var tot=zr();rows.forEach(function(o){Object.keys(tot).forEach(function(f){tot[f]+=o[f]||0})});tot.name='Итого';finish(tot);var NR=rows.filter(function(o){return o._nr});if(NR.length){rows=rows.filter(function(o){return !o._nr});var nl=NR.reduce(function(t,o){return t+(o.lid||0)},0),nz=NR.reduce(function(t,o){return t+(o.fb||0)},0);tot.sub='вкл. без объявления: '+nf(nz)+' заявок, '+nf(nl)+' лидов'}if(ST.level==='cty'){tot.cpl=tot.spend&&tot.lt?tot.spend/tot.lt:null;tot.cpq=tot.spend&&tot.qt?tot.spend/tot.qt:null;ctyx(tot);}
   var cell=function(c,o){var v=o[c];switch(c){
     case 'name':var dr=(ST.level==='camp'||ST.level==='adset')&&o.camp!=null;return '<td>'+(dr?'<a class="drill" data-c="'+esc(o.camp)+'" data-s="'+esc(o.set)+'">'+esc(o.name)+'</a>':esc(o.name))+(o.sub&&o.sub!==o.name?'<small>'+esc(o.sub)+'</small>':'')+'</td>';
     case 'status':return '<td class="st">'+(o.status?stPill(o.status):'')+'</td>';
