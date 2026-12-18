@@ -523,6 +523,8 @@ function ctyRows(){var C=D.cty;if(!C)return [];var F=C.fields,ix=function(k){ret
 function ctyx(o){o.q2n=o.q?o.naz/o.q:null;o.n2p=o.naz?o.prov/o.naz:null;o.p2s=o.prov?o.sale/o.prov:null;o.cac=o.sale&&o.spend?o.spend/o.sale:null;return o}
 function finish(o){o.cpm=o.impr?o.spend/o.impr*1000:null;o.cpr=o.res?o.spend/o.res:null;o.pay=o.spend&&o.rev?o.rev/o.spend:(o.spend&&o.sale===0?0:null);o.avgc=o.sale&&o.rev?o.rev*FX/o.sale:null;o.ctr=o.impr?o.clicks/o.impr:null;o.cpc=o.clicks?o.spend/o.clicks:null;o.cpz=o.fb?o.spend/o.fb:null;o.cpl=o.lid?o.spend/o.lid:null;
   o.l2q=o.lid?o.q/o.lid:null;o.cpq=o.q?o.spend/o.q:null;o.romi=o.spend?(o.rev-o.spend)/o.spend:null;o.roas=o.spend?o.rev/o.spend:null;return o}
+var NRL={'сшакодовыесловабезрк':'США — кодовые слова без активного РК','италияfoundationкодовыесловабезрк':'Италия / Foundation — кодовые слова без активного РК','безактивногообъявления':'Без активного объявления — репосты и старые кодовые слова','прочее':'Прочее — репосты, старые кодовые слова, без кодового слова','репостыидругиекодовыеслова':'Прочее — репосты, старые кодовые слова, без кодового слова','заявкиссайтатильда':'Заявки с сайта (Тильда)'};
+function nrRow(map,k){var key='nr|'+(NRL[k]||k);return map[key]||(map[key]=Object.assign(zr(),{name:NRL[k]||k,sub:NRL[k]?'лиды есть, а объявления с расходом нет — РК не определить':'кодовое слово объявления, которое сейчас не крутится',status:''}))}
 function akey(n){return (n||'').replace(/^\s*"[^"]*"\s*/,'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-яё0-9]/g,'')}
 function rowsFor(level){
   if(level==='cty')return ctyRows();
@@ -548,7 +550,7 @@ function rowsFor(level){
     // заявки amo по объявлениям (с 7.12): {ключ объявления: n}, без объявления — строка «Прочее»
     var ZM=(D.az&&D.az[d])||(D.skv&&D.skv[d]?D.skv[d].reduce(function(m,x){m[x[0]]=(m[x[0]]||0)+(x[1]||0);return m},{}):null);
     if(ZM){var byA={};(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(a&&r[1]>0&&a[5]==='t'&&!NURK.test(a[1]+' '+a[2]+' '+a[3])){var nk=akey(a[1]);(byA[nk]=byA[nk]||[]).push(r[0])}});
-      Object.keys(ZM).forEach(function(k){var z=ZM[k];if(!z)return;var lst=byA[k]||byA[k.replace(/дубль$/,'')]||[];if(!lst.length){if(ST.fc||ST.fa)return;var o=map['az|'+k]||(map['az|'+k]=Object.assign(zr(),{name:k==='прочее'||k==='репостыидругиекодовыеслова'?'Прочее — репосты, старые кодовые слова, без кодового слова':k,sub:'заявки amo без активного объявления',status:''}));o.fb+=z;return}
+      Object.keys(ZM).forEach(function(k){var z=ZM[k];if(!z)return;var lst=byA[k]||byA[k.replace(/дубль$/,'')]||[];if(!lst.length){if(ST.fc||ST.fa)return;var o=nrRow(map,k);o.fb+=z;return}
         var w=z/lst.length;lst.forEach(function(i){var a=ADS[i];if(!passA(a,level))return;var kk=keyOf(a);var o=map[kk]||(map[kk]=mk(a));o.fb+=w})})}
     var SK=D.skv&&D.skv[d];var SKQ=SK?SK.reduce(function(t,x){return t+(x[3]||0)},0):0; // если в сквозной квалы не заполнены — квалы из amo
     (D.aj[d]||[]).forEach(function(r){var o;if(r[0]===-2){if(ST.fc||ST.fa)return;o=map.__tpl||(map.__tpl=Object.assign(zr(),{name:'Шаблон «Можно узнать подробнее?»',sub:'таргет без кодового слова — РК не определить',status:''}));}
@@ -557,7 +559,7 @@ function rowsFor(level){
       o.naz+=r[3];o.prov+=r[4];});
     // лиды и квалы по объявлениям — из «Сквозной аналитики» (как в таблице)
     if(SK){var by={};(META[d]||[]).forEach(function(r){var a=ADS[r[0]];if(r[1]>0&&a[5]==='t'){var nk=akey(a[1]);(by[nk]=by[nk]||[]).push(r[0])}});
-      SK.forEach(function(s){var lst=by[s[0]]||by[s[0].replace(/дубль$/,'')];lst=(lst||[]).filter(function(i){return !NURK.test(ADS[i][1]+' '+ADS[i][2]+' '+ADS[i][3])});if(!lst.length){if(d<'2026-12-15'||ST.fc||ST.fa)return;var o=map['sk|'+s[0]]||(map['sk|'+s[0]]=Object.assign(zr(),{name:s[0]==='безактивногообъявления'?'Без активного объявления':s[0],sub:s[0]==='безактивногообъявления'?'кодовое слово старых РК или постов':'из сквозной, нет в Meta',status:''}));o.lid+=s[2];if(SKQ)o.q+=s[3];return}
+      SK.forEach(function(s){var lst=by[s[0]]||by[s[0].replace(/дубль$/,'')];lst=(lst||[]).filter(function(i){return !NURK.test(ADS[i][1]+' '+ADS[i][2]+' '+ADS[i][3])});if(!lst.length){if(d<'2026-12-15'||ST.fc||ST.fa)return;var o=nrRow(map,s[0]);o.lid+=s[2];if(SKQ)o.q+=s[3];return}
         var w=1/lst.length;lst.forEach(function(i){var pa=(PA[d]=PA[d]||{}),e=pa[i]||(pa[i]=[0,0]);e[0]+=s[2]*w;if(SKQ)e[1]+=s[3]*w;});});}
   });
   // лиды и квалы по объявлениям сводим к ССП (лиды таргет / квалы таргет за день): пропорционально,
@@ -599,7 +601,7 @@ function rowsFor(level){
       if(ws){var bi=null;Object.keys(ws[0]).forEach(function(i){if(bi==null||ws[0][i]>ws[0][bi])bi=i});var a=ADS[+bi];if(passA(a,level)){var k=keyOf(a),o=map[k]||(map[k]=mk(a));o.sale++;o.rev+=sr}return}
       return;var kk=tl?'__tsale':'__nosale';var o=map[kk]||(map[kk]=Object.assign(zr(),{name:tl?'Тильда — продажи':'Продажи без кодового слова',sub:tl?'кампанию по таблице не определить':'слово в таблице: страна или пусто',status:''}));o.sale++;}
   });
-  return Object.keys(map).map(function(k){var o=map[k];if(level!=='ad'&&k.indexOf('__')!==0)o.status=o.act?'ACTIVE':'PAUSED';return finish(o)});
+  return Object.keys(map).map(function(k){var o=map[k];if(level!=='ad'&&k.indexOf('__')!==0&&k.indexOf('nr|')!==0)o.status=o.act?'ACTIVE':'PAUSED';return finish(o)});
 }
 function renderTable(){
   if(!D)return;if(ST.level!=='sales'){var sc=$('salesCty');if(sc){sc.hidden=true;sc.innerHTML=''}}var rows=rowsFor(ST.level),sales=ST.level==='sales';
