@@ -1,9 +1,9 @@
 import re,json,collections,sys,os
 # usage: DAYS=18,19,20 python3 skv_blocks.py <in_dir>  -> <in_dir>/skv_new.json (строки A:Q для «Сквозная аналитика»)
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from cwmap import key,split
 os.chdir(sys.argv[1])
-def key(n): return re.sub(r'[^a-zа-яё0-9]','',n.lower().replace('ё','е'))
-CW={'сша🧡':'новостьдляребят','италия💙':'родители20092010','магистр💙':'намагистрновостной','поступление':'новостноевидео1','акш🔥':'баймурата3','30💙':'этостранагдепиццукушают','магистр🔥':'магистрсактаном','страна🔥':'топ3страны','италия🇮🇹':'осталось4месяца','сша🇺🇸':'этотвузкручегарварда','30🔥':'этостранагдепиццукушаютдубль','рим🔥':'никтонегарантирует','германия💙':'годмагистрагермания','италия💜':'зачем','германия🔥':'этосамаялегкаястрана','+++':'есливашребенок','рим':'никтонегарантирует','вуз🧡':'ркнаколледж'}
-LBL={'родители20092010':'ИТАЛИЯ 💙','намагистрновостной':'МАГИСТР 💙','новостьдляребят':'США 🧡','баймурата3':'АКШ 🔥','этостранагдепиццукушают':'30 💙 / 30 🔥','магистрсактаном':'МАГИСТР 🔥','топ3страны':'СТРАНА 🔥','новостноевидео1':'ПОСТУПЛЕНИЕ 🇩🇪','осталось4месяца':'ИТАЛИЯ 🇮🇹'}
+LBL={'родители20092010':'ИТАЛИЯ 💙','намагистрновостной':'МАГИСТР 💙','новостьдляребят':'США 🧡','баймурата3':'АКШ 🔥','этостранагдепиццукушают':'30 💙 / 30 🔥','магистрсактаном':'МАГИСТР 🔥','топ3страны':'СТРАНА 🔥','новостноевидео1':'ПОСТУПЛЕНИЕ 🇩🇪','рксбахой':'ИТАЛИЯ 💙','этотвузкручегарвардадаткайым':'ИТАЛИЯ 💜','3годаобучения':'ИТАЛИЯ 🇮🇹','этотвузкручегарварда2':'ИТАЛИЯ 🇮🇹','италияготова':'РИМ 🔥','баймурата4':'МАГИСТР 🔥','баймурата5':'ВУЗ 🧡','всего1шаг':'США 🇺🇸','осталось4месяца':'ИТАЛИЯ 🇮🇹'}
 CAMP={'FO':'Вовлечённость · Италия Foundation','IT':'Вовлечённость · Италия','DE':'Вовлечённость · Германия','US':'Вовлечённость · США','LIT':'Лид-формы · Италия','LITC':'Лид-формы · Италия (квал. лиды)'}
 def f(x,n=2):
     s=('%.*f'%(n,x)).rstrip('0').rstrip('.') if n else str(int(round(x)))
@@ -15,22 +15,26 @@ for l in open('scrape.txt'):
     if c in CAMP: ads[d].append(dict(c=c,n=n,st=st,imp=int(imp),res=int(res),sp=float(sp)))
 amo=collections.defaultdict(lambda: collections.defaultdict(lambda:[0,0,0]))
 for l in open('amo_cw.txt'):
+    if not l.strip(): continue
     d,rest=l.strip().split('|',1); w,v=rest.rsplit(':',1); z,ld,q,x=map(int,v.split(','))
     if w=='TILDA': continue
     e=amo[d][w]; e[0]+=z+ld+q+x; e[1]+=ld+q; e[2]+=q
 out={}
 DAYS=os.environ['DAYS'].split(',')
 for d in DAYS:
-    act={key(a['n']) for a in ads[d] if a['sp']>0}
+    act={key(a['n']):a['res'] for a in ads[d] if a['sp']>0}
     per=collections.defaultdict(lambda:[0,0,0]); rest=[0,0,0]; restw=collections.Counter()
     for w,v in amo[d].items():
-        k=CW.get(w)
-        if k and k not in act and k.endswith('дубль') and k[:-5] in act: k=k[:-5]
-        t=per[k] if k and k in act else rest
-        if t is rest: restw[w]+=v[0]
-        for i in range(3): t[i]+=v[i]
+        if w.startswith('UTM '):  # сделки Тильды с utm_content = название объявления
+            k=key(w[4:]); m={k:v} if k in act else None
+        else: m=split(w,v,act)
+        if m is None: restw[w.replace('UTM ','сайт: ')]+=v[0]; m={None:v}
+        for k,vv in m.items():
+            t=per[k] if k else rest
+            for i in range(3): t[i]+=vv[i]
     rows=[]; T=[0,0,0,0,0,0]
-    L=sorted(ads[d],key=lambda a:(-per[key(a['n'])][0],-a['sp']))
+    L=sorted(ads[d],key=lambda a:(a['c'] in('LIT','LITC'),-per[key(a['n'])][0],-a['sp'])  # вовлечённость, потом лид-формы; внутри по убыванию
+        )
     for i,a in enumerate(L):
         k=key(a['n']); z,ld,q=per[k]
         rows.append([f'{d}.12.2026' if i==0 else '',CAMP[a['c']],a['n'],LBL.get(k,''),'Активно' if a['st']=='ACTIVE' else 'Пауза',

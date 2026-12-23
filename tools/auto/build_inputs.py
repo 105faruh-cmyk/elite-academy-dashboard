@@ -80,18 +80,21 @@ for l in open(f'{OUT}/scrape.txt'):
 json.dump(M,open(f'{OUT}/meta.json','w'),ensure_ascii=False)
 for d in sorted({r['date_start'] for r in M}): print('meta',d,round(sum(float(r['amount_spent']['value']) for r in M if r['date_start']==d),2))
 # skv 17-18 из amo по кодовым словам
-CW={'сша🧡':'новостьдляребят','италия💙':'родители20092010','магистр💙':'намагистрновостной','поступление':'новостноевидео1','акш🔥':'баймурата3','30💙':'этостранагдепиццукушают','магистр🔥':'магистрсактаном','страна🔥':'топ3страны','италия🇮🇹':'осталось4месяца','сша🇺🇸':'этотвузкручегарварда','30🔥':'этостранагдепиццукушаютдубль','рим🔥':'никтонегарантирует','германия💙':'годмагистрагермания','италия💜':'зачем','германия🔥':'этосамаялегкаястрана','+++':'есливашребенок','рим':'никтонегарантирует','вуз🧡':'ркнаколледж'}
-act=collections.defaultdict(set)
+sys.path.insert(0,HERE); from cwmap import split
+act=collections.defaultdict(dict)
 for r in M:
-    if float(r['amount_spent']['value'])>0: act[r['date_start'][-2:]].add(key(r['name']))
+    if float(r['amount_spent']['value'])>0: act[r['date_start'][-2:]][key(r['name'])]=r['actions:onsite_conversion.messaging_conversation_started_7d']
 SK={}; Z=collections.Counter(); TJ={}
 naz={}
 for l in open(f'{OUT}/amo_cw.txt'):
+    if not l.strip(): continue
     d,rest=l.strip().split('|',1); w,v=rest.rsplit(':',1); z,ld,q,x=map(int,v.split(','))
+    if w.startswith('UTM '): continue  # уже внутри TILDA
     if w=='TILDA': Z[(d,'T')]+=z+ld+q+x; TJ[d]=[0,ld+q,q,0,0,0,0,0,0]; continue
     Z[(d,'t')]+=z+ld+q+x
-    k=CW.get(w); k=k if k and k in act[d] else 'безактивногообъявления'
-    e=SK.setdefault(f'2026-12-{d}',{}).setdefault(k,[0,0,0]); e[0]+=z+ld+q+x; e[1]+=ld+q; e[2]+=q
+    for k,vv in (split(w,[z+ld+q+x,ld+q,q],act[d]) or {'безактивногообъявления':[z+ld+q+x,ld+q,q]}).items():
+        e=SK.setdefault(f'2026-12-{d}',{}).setdefault(k,[0,0,0])
+        for i in range(3): e[i]+=vv[i]
 skv={d:[[k,v[0],v[1],v[2]] for k,v in m.items()] for d,m in SK.items()}
 json.dump(skv,open(f'{OUT}/skv.json','w'),ensure_ascii=False)
 for d,v in skv.items(): print('skv',d,sorted(v,key=lambda x:-x[1]))
