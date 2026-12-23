@@ -33,7 +33,7 @@ for d in DAYS:
             t=per[k] if k else rest
             for i in range(3): t[i]+=vv[i]
     rows=[]; T=[0,0,0,0,0,0]
-    L=sorted(ads[d],key=lambda a:(a['c'] in('LIT','LITC'),-per[key(a['n'])][0],-a['sp'])  # вовлечённость, потом лид-формы; внутри по убыванию
+    L=sorted(ads[d],key=lambda a:(a['c'] in('LIT','LITC'),-per[key(a['n'])][1],-per[key(a['n'])][2],-per[key(a['n'])][0],-a['sp'])  # вовлечённость, потом лид-формы; внутри по убыванию лидов, потом квалов, заявок, расхода
         )
     for i,a in enumerate(L):
         k=key(a['n']); z,ld,q=per[k]
