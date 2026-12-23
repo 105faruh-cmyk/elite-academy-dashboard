@@ -34,6 +34,8 @@ for j,d in cols.items():
     v=[R(i,j) for i in (9,10,11,13,14,15,16,21,25,36,18,19,20)]
     v=[0 if x is None else (round(x,2) if k==9 else int(x)) for k,x in enumerate(v)]
     if not v[9]: v[9]=round(sum(C[c][d][10] for c in C),2)  # затраты не внесены в ССП — сумма по странам
+    if R(14,j) is None and R(15,j) is None:  # общие квалы дня не заполнены — сумма по странам
+        v[4]=int(sum(C[c][d][4] for c in C)); v[5]=int(sum(C[c][d][5] for c in C))
     S[d]=v
 json.dump(S,open(f'{OUT}/ssp.json','w'))
 print('ssp last',S.get(LAST))
@@ -43,7 +45,13 @@ def _cur():  # текущие данные дашборда (нужен PW), ч�
     e=json.load(open(os.path.join(HERE,'..','..','data.enc.json'))); b=base64.b64decode
     k=hashlib.pbkdf2_hmac('sha256',os.environ['PW'].encode(),b(e['salt']),300000,32)
     return json.loads(AESGCM(k).decrypt(b(e['iv']),b(e['ct']),None))
-_D=_cur(); pl=dict(_D['plan']); pl['_tsales']=_D.get('tsales',{}); pl['_fact']=dict(_D.get('pfact',{}))
+_D=_cur(); pl=dict(_D['plan']); pl['_tsales']=dict(_D.get('tsales',{})); pl['_fact']=dict(_D.get('pfact',{}))
+# продажи таргет за месяц — всегда из ССП: строка 22; суммы = кол-во × средний чек (строки 21, 25, 26)
+def _sm(i): return sum(R(i,j) or 0 for j,d in cols.items() if d<=LAST)
+_n,_all=_sm(22),_sm(21)
+if any(R(22,j) is not None for j,d in cols.items() if d<=LAST):
+    pl['_tsales'][LAST[:7]]={'n':int(_n),'u':round(_n*_sm(25)/_all) if _all else 0,'f':round(_n*_sm(26)/_all) if _all else 0}
+print('tsales',pl['_tsales'].get(LAST[:7]),'всего продаж',_all)
 fa=collections.Counter()
 for d,v in S.items():
     fa['lt']+=v[0];fa['lo']+=v[1];fa['l']+=v[0]+v[1];fa['qt']+=v[4];fa['qo']+=v[5];fa['naz']+=v[6];fa['prov']+=v[11]
